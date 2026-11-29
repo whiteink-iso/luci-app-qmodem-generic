@@ -86,7 +86,8 @@ jobs:
     # 包内只有 LuCI 资源和脚本，LUCI_PKGARCH=all；x86 SDK 不限制安装设备架构
     name: Build ${{ matrix.format }} (ImmortalWrt ${{ matrix.version }})
     needs: lint
-    runs-on: ubuntu-latest
+    # Ubuntu 26.04 (ubuntu-latest) 将 coreutils 切换为 Rust uutils，会导致 24.10 SDK 检查 GNU install 失败
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
