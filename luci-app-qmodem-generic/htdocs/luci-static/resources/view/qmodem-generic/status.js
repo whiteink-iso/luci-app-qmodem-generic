@@ -527,7 +527,7 @@ return view.extend({
 		}
 
 		/* ================= 主容器 ================= */
-		var layout = E('div', { 'class': 'mt5700-page qm-app' + (enter ? ' qm-enter' : '') });
+		var layout = E('div', { 'class': 'mt5700-page' + (enter ? ' qm-enter' : '') });
 
 		/* 0. 顶部极简状态条（无看板娘、无二次元背景） */
 		var statusClass = connected ? 'is-ok' : (data.reachable === '1' ? 'is-warn' : 'is-danger');
@@ -992,5 +992,9 @@ return view.extend({
 		}
 
 		return layout;
-	}
+	},
+
+	handleSave: null,
+	handleSaveApply: null,
+	handleReset: null
 });

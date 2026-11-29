@@ -76,7 +76,7 @@ var CSS_TOKENS = [
 	'}',
 
 	/* 深色模式：深石板石墨灰，高对比度 + 1px 微亮边 */
-	'.qm-app.qm-dark{',
+	'.qm-app.qm-dark,.qm-app.qm-dark .qm-app{',
 	'--qm-surface:var(--background-color-high,#111827);',
 	'--qm-surface-2:var(--background-color-low,#182132);',
 	'--qm-surface-3:var(--background-color-normal,#0b0f17);',
@@ -638,20 +638,41 @@ function luminance(value) {
 function detectTone() {
 	var dark = false, decided = false;
 	try {
-		var bodyStyle = window.getComputedStyle(document.body);
-		var root = window.getComputedStyle(document.documentElement);
-		var themeVar = (bodyStyle.getPropertyValue('--background-color-normal') || '').trim() ||
-			(root.getPropertyValue('--background-color-normal') || '').trim() ||
-			(bodyStyle.getPropertyValue('--background-color-high') || '').trim() ||
-			(root.getPropertyValue('--background-color-high') || '').trim() ||
-			(root.getPropertyValue('--background-color') || '').trim();
-		var lum = luminance(themeVar);
-		if (lum === null) {
-			lum = luminance(bodyStyle.backgroundColor || '');
-		}
-		if (lum !== null) {
-			dark = lum < 0.5;
+		var htmlEl = document.documentElement;
+		var bodyEl = document.body;
+		var darkAttr = (htmlEl && (htmlEl.getAttribute('data-darkmode') || htmlEl.getAttribute('data-theme') || htmlEl.getAttribute('data-bs-theme') || htmlEl.getAttribute('data-color-scheme'))) ||
+			(bodyEl && (bodyEl.getAttribute('data-darkmode') || bodyEl.getAttribute('data-theme') || bodyEl.getAttribute('data-bs-theme') || bodyEl.getAttribute('data-color-scheme'))) || '';
+		var attrLower = String(darkAttr).toLowerCase();
+		if (attrLower === 'true' || attrLower === 'dark') {
+			dark = true;
 			decided = true;
+		} else if (attrLower === 'false' || attrLower === 'light') {
+			dark = false;
+			decided = true;
+		}
+		if (!decided && htmlEl && htmlEl.classList && (htmlEl.classList.contains('dark') || htmlEl.classList.contains('dark-mode') || htmlEl.classList.contains('theme-dark'))) {
+			dark = true;
+			decided = true;
+		}
+		if (!decided) {
+			var bodyStyle = bodyEl ? window.getComputedStyle(bodyEl) : null;
+			var root = htmlEl ? window.getComputedStyle(htmlEl) : null;
+			var themeVar = (bodyStyle && (bodyStyle.getPropertyValue('--background-color-normal') || '').trim()) ||
+				(root && (root.getPropertyValue('--background-color-normal') || '').trim()) ||
+				(bodyStyle && (bodyStyle.getPropertyValue('--background-color-high') || '').trim()) ||
+				(root && (root.getPropertyValue('--background-color-high') || '').trim()) ||
+				(root && (root.getPropertyValue('--background-color') || '').trim()) || '';
+			var lum = luminance(themeVar);
+			if (lum === null && bodyStyle) {
+				lum = luminance(bodyStyle.backgroundColor || '');
+			}
+			if (lum === null && root) {
+				lum = luminance(root.backgroundColor || '');
+			}
+			if (lum !== null) {
+				dark = lum < 0.5;
+				decided = true;
+			}
 		}
 	} catch (e) {}
 
@@ -671,7 +692,7 @@ var ICON_PATHS = {
 	settings: 'M4 5h16v14H4zM8 9h8M8 15h8M10 7v4M14 13v4',
 	terminal: 'M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM7 8l4 4-4 4M13 16h4'
 };
-var tabIconObserver = null, tabIconReadyListener = false;
+var tabIconObserver = null, tabIconReadyListener = false, hostToneObserver = null;
 
 function icon(kind, className) {
 	var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -740,16 +761,26 @@ function apply() {
 		if (body && body.classList) {
 			var appearance = getAppearance();
 			var tone = appearance.tone === 'auto' ? detectTone() : appearance.tone;
-			body.classList.add('qm-app');
-			body.classList.remove('qm-light');
-			body.classList.remove('qm-dark');
-			body.classList.add('qm-' + tone);
-			body.setAttribute('data-qm-palette', appearance.palette);
-			body.setAttribute('data-qm-tone', appearance.tone);
+			if (!body.classList.contains('qm-app')) body.classList.add('qm-app');
+			var wantClass = 'qm-' + tone;
+			var dropClass = tone === 'dark' ? 'qm-light' : 'qm-dark';
+			if (body.classList.contains(dropClass)) body.classList.remove(dropClass);
+			if (!body.classList.contains(wantClass)) body.classList.add(wantClass);
+			if (body.getAttribute('data-qm-palette') !== appearance.palette)
+				body.setAttribute('data-qm-palette', appearance.palette);
+			if (body.getAttribute('data-qm-tone') !== appearance.tone)
+				body.setAttribute('data-qm-tone', appearance.tone);
 			if (body.style && body.style.setProperty) {
 				body.style.setProperty('--qm-custom-start', appearance.customStart);
 				body.style.setProperty('--qm-custom-end', appearance.customEnd);
 			}
+		}
+		if (!hostToneObserver && typeof MutationObserver !== 'undefined' && document.documentElement) {
+			hostToneObserver = new MutationObserver(function() { apply(); });
+			hostToneObserver.observe(document.documentElement, {
+				attributes: true,
+				attributeFilter: [ 'class', 'data-theme', 'data-darkmode', 'data-bs-theme', 'data-color-scheme', 'style' ]
+			});
 		}
 	} catch (e) {}
 	return null;

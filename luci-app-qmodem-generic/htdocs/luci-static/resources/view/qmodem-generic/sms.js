@@ -289,7 +289,7 @@ return view.extend({
 		theme.apply();
 
 		if (!res.section) {
-			return E('div', { 'class': 'mt5700-page mt5700-sms-shell qm-app' + (enter ? ' qm-enter' : '') }, [
+			return E('div', { 'class': 'mt5700-page mt5700-sms-shell' + (enter ? ' qm-enter' : '') }, [
 				E('div', { 'class': 'alert-message warning' }, _('未检测到模组（请确认 QModem 已识别设备）。')),
 				(res.errors || []).length ? E('div', { 'class': 'alert-message warning' }, res.errors.join('；')) : null
 			]);
@@ -310,7 +310,7 @@ return view.extend({
 		var filterTab = 'all';
 
 		/* 顶层容器：完全复刻 MT5700 SMS Shell，删除任何英雄栏 */
-		var shell = E('div', { 'class': 'mt5700-page mt5700-sms-shell qm-app' + (enter ? ' qm-enter' : '') });
+		var shell = E('div', { 'class': 'mt5700-page mt5700-sms-shell' + (enter ? ' qm-enter' : '') });
 
 		var modems = self.modems || (controls.getModemSectionsSync ? controls.getModemSectionsSync() : []);
 		var modemBar = (controls.renderModemBar && modems.length > 0) ? controls.renderModemBar(modems, res.section, function(id) {
