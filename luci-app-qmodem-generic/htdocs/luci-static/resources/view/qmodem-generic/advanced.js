@@ -205,65 +205,44 @@ return view.extend({
 
 	styleNode: function() {
 		return controls.injectStyleOnce('qm-advanced-style', [
-			'.qm-app{--qm-glass-bg:var(--qm-glass);--qm-glass-border:var(--qm-border);--qm-glass-shadow:var(--qm-shadow-md);--qm-primary:var(--qm-accent);--qm-success:var(--qm-ok);--qm-warning:var(--qm-warn)}',
-			'.mt-hardware{position:relative;max-width:1160px;margin:0 auto;color:var(--qm-text);padding-bottom:32px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}',
-			/* 背景环境光晕 */
-			'.mt-adv-bg-glow1{position:absolute;top:-50px;left:6%;width:440px;height:440px;background:var(--qm-glow-a);border-radius:50%;filter:blur(50px);pointer-events:none;z-index:0}',
-			'.mt-adv-bg-glow2{position:absolute;top:380px;right:4%;width:420px;height:420px;background:var(--qm-glow-b);border-radius:50%;filter:blur(60px);pointer-events:none;z-index:0}',
-
-			/* 白色毛玻璃卡片通用规则 */
-			'.mt-adv-card{position:relative;z-index:1;background:var(--qm-glass-bg);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid var(--qm-glass-border);border-radius:20px;box-shadow:var(--qm-glass-shadow);padding:22px;transition:transform .24s cubic-bezier(.2,.8,.4,1),box-shadow .24s ease}',
-			'.mt-adv-card:hover{transform:translateY(-2px);box-shadow:0 12px 38px var(--qm-shadow-color),0 2px 6px var(--qm-shadow-color)}',
-
-			/* 顶部 Hero 玻璃卡片 */
-			'.mt-hardware-head{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:26px 30px;margin-bottom:16px;background:var(--qm-surface-gradient)}',
-			'.mt-hardware-head h2{margin:0 0 6px;font-size:26px;font-weight:800;letter-spacing:-.02em;background:var(--qm-hero-gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent}',
-			'.mt-hardware-head p{font-size:13px;color:var(--qm-text-muted);line-height:1.5;margin:0}',
-
-			/* 动态 SVG 硬件总线拓扑 */
-			'.mt-adv-topo-card{padding:20px 24px;margin-bottom:16px}',
-
-			/* 警告与提示卡片 */
-			'.mt-hardware-warning{margin-bottom:14px;color:var(--qm-warn);background:var(--qm-warn-soft);border:1px solid var(--qm-warn-border);border-radius:14px;padding:12px 18px;font-size:12.5px;display:flex;align-items:center;gap:10px}',
-
-			/* 控制区域与标题 */
-			'.mt-control-section{margin-top:16px}',
-			'.mt-control-section-head{margin-bottom:14px}',
-			'.mt-control-section-head h3{font-size:16px;font-weight:750;color:var(--qm-text);margin:0 0 4px;display:flex;align-items:center;gap:8px}',
+			'.mt-hardware{position:relative;max-width:var(--qm-maxw,1360px);margin:0 auto;color:var(--qm-text);padding-bottom:32px;font-family:var(--qm-font-sans)}',
+			'.mt-adv-card{position:relative;background:var(--qm-surface);border:1px solid var(--qm-border);border-radius:var(--qm-radius);box-shadow:var(--qm-shadow);padding:18px 20px}',
+			'.mt-hardware-head{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 22px;margin-bottom:16px}',
+			'.mt-hardware-head h2{margin:0 0 4px;font-size:19px;font-weight:700;letter-spacing:-.02em;color:var(--qm-text)}',
+			'.mt-hardware-head p{font-size:12.5px;color:var(--qm-text-muted);line-height:1.5;margin:0}',
+			'.mt-adv-topo-card{padding:18px 20px;margin-bottom:16px}',
+			'.mt-adv-topo-card .mt-control-section-head{display:block;margin-bottom:10px}',
+			'.mt-hardware-warning{margin-bottom:14px;color:var(--qm-warn);background:var(--qm-warn-soft);border:1px solid var(--qm-warn-border);border-radius:var(--qm-radius-sm);padding:11px 14px;font-size:12.5px;display:flex;align-items:center;gap:10px}',
+			'.mt-control-section{margin-top:18px}',
+			'.mt-control-section-head{margin-bottom:12px}',
+			'.mt-control-section-head h3{font-size:15px;font-weight:700;color:var(--qm-text);margin:0 0 3px;display:flex;align-items:center;gap:8px}',
 			'.mt-control-section-head p{font-size:12px;color:var(--qm-text-muted);margin:0}',
 			'.mt-control-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}',
-
-			/* 特性标签胶囊 */
-			'.mt-hardware-caps{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}',
-			'.mt-hardware-cap{padding:3px 10px;border-radius:999px;background:var(--qm-danger-soft);color:var(--qm-danger);font-size:10.5px;font-weight:700;border:1px solid var(--qm-danger-border)}',
+			'.mt-hardware-caps{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}',
+			'.mt-hardware-cap{padding:3px 9px;border-radius:999px;background:var(--qm-danger-soft);color:var(--qm-danger);font-size:11px;font-weight:600;border:1px solid var(--qm-danger-border)}',
 			'.mt-hardware-cap.ok{background:var(--qm-ok-soft);color:var(--qm-ok);border-color:var(--qm-ok-border)}',
-
-			/* 底部开发者工具条 */
-			'.mt-hardware-tools{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-top:18px}',
-			'.mt-hardware-tool-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px}',
-
-			/* 终端输出视窗 (AT 控制台与详情) */
-			'.mt-hardware-raw{background:var(--qm-surface-3);padding:16px;border-radius:14px;color:var(--qm-accent-2);font:11.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;max-height:360px;overflow:auto}',
-			'.qm-port-list{display:grid;gap:8px}.qm-port-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--qm-border-soft);border-radius:10px;background:var(--qm-surface-2)}',
-			'.qm-port-main{min-width:0;display:grid;gap:4px}.qm-port-main strong{font-size:13px;overflow-wrap:anywhere}.qm-port-main small{color:var(--qm-text-muted);font-size:11px;overflow-wrap:anywhere}',
-			'.qm-port-actions{display:flex;flex-wrap:wrap;gap:8px}.qm-port-actions button{white-space:nowrap}.qm-custom-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}',
-			'.qm-protocols{display:flex;flex-wrap:wrap;gap:8px}.qm-protocol-check{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--qm-border-soft);border-radius:9px;background:var(--qm-surface-2);font-size:12px;cursor:pointer}.qm-protocol-check input{margin:0}.qm-protocol-check.disabled{opacity:.45;cursor:not-allowed}.qm-custom-form .qm-template-note{font-size:11px;line-height:1.5;color:var(--qm-text-muted);margin-top:6px}.qm-custom-band-note{grid-column:1/-1;color:var(--qm-text-muted);font-size:11px;padding:4px 0 12px}',
-			'.qm-custom-entry{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--qm-border-soft);padding:9px 0;font-size:12px}',
-
-			/* 响应式 */
-			'.mt-support-detail{border:1px solid var(--qm-border-soft);border-radius:10px;background:var(--qm-surface-2);padding:10px 13px;color:var(--qm-text-muted);font-size:12px}.mt-support-detail .mt-control-state:last-child{border-bottom:0}',
+			'.mt-hardware-tools{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:16px}',
+			'.mt-hardware-tool-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}',
+			'.mt-hardware-raw{background:var(--qm-terminal-bg)!important;padding:14px 16px;border-radius:var(--qm-radius-sm);color:#e2e8f0!important;font:12px/1.6 var(--qm-font-mono);white-space:pre-wrap;max-height:360px;overflow:auto;border:1px solid var(--qm-terminal-border)!important}',
+			'.qm-port-list{display:grid;gap:8px}.qm-port-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--qm-border-soft);border-radius:var(--qm-radius-xs);background:var(--qm-surface-2)}',
+			'.qm-port-main{min-width:0;display:grid;gap:3px}.qm-port-main strong{font-size:13px;font-family:var(--qm-font-mono);overflow-wrap:anywhere}.qm-port-main small{color:var(--qm-text-muted);font-size:11.5px;overflow-wrap:anywhere}',
+			'.qm-port-actions{display:flex;flex-wrap:wrap;gap:6px}.qm-port-actions button{white-space:nowrap}.qm-custom-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}',
+			'.qm-protocols{display:flex;flex-wrap:wrap;gap:6px}.qm-protocol-check{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--qm-border-soft);border-radius:var(--qm-radius-xs);background:var(--qm-surface-2);font-size:12px;cursor:pointer}.qm-protocol-check input{margin:0}.qm-protocol-check.disabled{opacity:.45;cursor:not-allowed}.qm-custom-form .qm-template-note{font-size:11.5px;line-height:1.5;color:var(--qm-text-muted);margin-top:6px}.qm-custom-band-note{grid-column:1/-1;color:var(--qm-text-muted);font-size:11.5px;padding:4px 0 10px}',
+			'.qm-custom-entry{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--qm-border-soft);padding:8px 0;font-size:12.5px}',
+			'.mt-support-detail{border:1px solid var(--qm-border-soft);border-radius:var(--qm-radius-xs);background:var(--qm-surface-2);padding:10px 12px;color:var(--qm-text-muted);font-size:12px}.mt-support-detail .mt-control-state:last-child{border-bottom:0}',
 			'@media(max-width:980px){.mt-control-grid,.qm-custom-form{grid-template-columns:1fr}}',
 			'@media(max-width:700px){.qm-port-row{align-items:flex-start;flex-direction:column}.qm-port-actions{width:100%}}',
 			'@media(max-width:680px){.mt-hardware-head{flex-direction:column;align-items:flex-start}.mt-hardware-tools{flex-direction:column;align-items:flex-start}.mt-hardware-tool-actions{width:100%;justify-content:flex-start}}'
 		].join(''));
 	},
 
-	/* 自适应节点使用文本排版，长名称和手机竖屏均不会截字。 */
-	renderBusTopo: function() {
+	/* 硬件与通信链路：QModem 软件 → USB/PCIe 串口 → 蜂窝模组 → 基站与运营商核心网 */
+	renderBusTopo: function(model, atPort) {
 		return theme.topology([
-			{ title: _('主机系统'), sub: _('USB / PCIe 硬件连接') },
-			{ title: _('QModem 管理服务'), sub: _('指令交互与通道管理') },
-			{ title: _('蜂窝通信模组'), sub: _('移动网络接入') }
+			{ title: _('QModem 软件'), sub: _('OpenWrt 拨号与 AT 控制') },
+			{ title: _('USB / PCIe 串口'), sub: atPort || _('主机总线与串口通道') },
+			{ title: model || _('蜂窝通信模组'), sub: _('基带硬件与射频模块') },
+			{ title: _('基站 / 运营商核心网'), sub: _('蜂窝无线链路接入'), ok: true }
 		]);
 	},
 
@@ -826,10 +805,9 @@ return view.extend({
 				E('section', { 'class': 'mt-adv-card mt-hardware-head' }, [
 					E('div', {}, [
 						E('h2', {}, _('高级设置')),
-						E('p', {}, _('外观配色、硬件连接与模组支持库。'))
+						E('p', {}, _('硬件连接、串口拓扑与模组支持库。'))
 					])
 				]),
-				this.appearanceCard(),
 				E('div', { 'class': 'alert-message warning mt-hardware-warning' },
 					_('未检测到模组（请确认 QModem 已识别该设备）。')),
 				E('section', { 'class': 'mt-control-section' }, [
@@ -875,26 +853,25 @@ return view.extend({
 
 			modemBar,
 
-			/* 顶部 Hero 玻璃卡片 */
+			/* 顶部标题卡片 */
 			E('section', { 'class': 'mt-adv-card mt-hardware-head' }, [
 				E('div', {}, [
-					controls.pageTitle('advanced', _('高级设置与外观')),
-					E('p', {}, _('调整页面配色，查看硬件连接与模组支持情况。'))
+					controls.pageTitle('advanced', _('高级设置')),
+					E('p', {}, _('查看硬件连接、串口拓扑与模组支持情况。'))
 				])
 			])
 		].concat(warnings).concat([
-			this.appearanceCard(),
 
 			/* 硬件连接示意 */
 			E('section', { 'class': 'mt-adv-card mt-adv-topo-card' }, [
-				E('div', { 'class': 'mt-control-section-head', 'style': 'margin-bottom:10px' }, [
+				E('div', { 'class': 'mt-control-section-head' }, [
 					E('h3', {}, [
 						svgNode('<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0072f5" stroke-width="2.2" stroke-linecap="round"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>'),
 						_('硬件连接与数据通路')
 					]),
-					E('p', {}, _('主机、管理服务与蜂窝模组之间的逻辑连接示意。'))
+					E('p', {}, _('QModem 经主机 USB / PCIe 串口控制模组，由模组接入基站与运营商核心网。'))
 				]),
-				this.renderBusTopo()
+				this.renderBusTopo(baseMap['model'] || baseMap['name'] || baseMap['Model'] || '', atPort)
 			]),
 
 			/* 模组支持库 */

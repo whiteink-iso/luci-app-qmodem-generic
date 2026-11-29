@@ -121,62 +121,43 @@ return view.extend({
 
 	styleNode: function() {
 		return controls.injectStyleOnce('qm-settings-style', [
-			'.qm-app{--qm-glass-bg:var(--qm-glass);--qm-glass-border:var(--qm-border);--qm-glass-shadow:var(--qm-shadow-md);--qm-primary:var(--qm-accent);--qm-success:var(--qm-ok);--qm-warning:var(--qm-warn)}',
-			'.mt-diag-page{position:relative;max-width:1120px;margin:0 auto;color:var(--qm-text);padding-bottom:32px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}',
-			/* 背景环境漫反射光晕 */
-			'.mt-set-bg-glow1{position:absolute;top:-50px;left:6%;width:440px;height:440px;background:var(--qm-glow-a);border-radius:50%;filter:blur(50px);pointer-events:none;z-index:0}',
-			'.mt-set-bg-glow2{position:absolute;top:380px;right:4%;width:420px;height:420px;background:var(--qm-glow-b);border-radius:50%;filter:blur(60px);pointer-events:none;z-index:0}',
-
-			/* 白色毛玻璃卡片核心样式 */
-			'.mt-diag-card{position:relative;z-index:1;background:var(--qm-glass-bg);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid var(--qm-glass-border);border-radius:20px;box-shadow:var(--qm-glass-shadow);padding:24px;transition:transform .24s cubic-bezier(.2,.8,.4,1),box-shadow .24s ease}',
-			'.mt-diag-card:hover{transform:translateY(-2px);box-shadow:0 12px 38px var(--qm-shadow-color),0 2px 6px var(--qm-shadow-color)}',
-
-			/* 顶部 Hero 玻璃卡片 */
-			'.mt-diag-hero{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:24px 28px;margin-bottom:16px;background:var(--qm-hero-gradient)}',
-			'.qm-app .mt-diag-hero .mt-diag-title{margin:0 0 6px;font-size:23px;line-height:1.35;font-weight:750;letter-spacing:0;background:none;color:var(--qm-on-hero);-webkit-text-fill-color:var(--qm-on-hero)}',
-			'.mt-diag-sub{font-size:13px;color:var(--qm-text-muted);line-height:1.5;margin:0}',
-			'.mt-diag-badge{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:var(--qm-accent-soft);color:var(--qm-accent);border:1px solid var(--qm-accent-border);font-size:12px;font-weight:750;white-space:nowrap}',
-			'.mt-diag-dot{width:8px;height:8px;border-radius:50%;background:var(--qm-accent);box-shadow:0 0 0 4px var(--qm-accent-soft)}',
-
-			/* CSS 网格随容器伸缩，名称和设备节点可换行，不会被 SVG 固定宽度裁切。 */
-			'.mt-diag-topo-card{padding:20px 24px;margin-bottom:16px}',
-			'.mt-diag-path{display:grid;grid-template-columns:minmax(0,1fr) 52px minmax(0,1fr) 52px minmax(0,1fr);align-items:center;gap:12px;padding:10px 0 2px}',
-			'.mt-diag-path-node{display:flex;align-items:center;gap:12px;min-width:0;min-height:84px;padding:14px;border:1px solid var(--qm-border);border-radius:14px;background:var(--qm-surface-2)}',
-			'.mt-diag-path-icon{display:flex;align-items:center;justify-content:center;flex:0 0 34px;height:34px;border-radius:10px;background:var(--qm-accent-soft);color:var(--qm-accent);font-size:15px;font-weight:750}',
-			'.mt-diag-path-copy{display:flex;flex-direction:column;gap:5px;min-width:0}',
+			'.mt-diag-page{position:relative;max-width:var(--qm-maxw,1360px);margin:0 auto;color:var(--qm-text);padding-bottom:32px;font-family:var(--qm-font-sans)}',
+			'.mt-diag-card{position:relative;background:var(--qm-surface);border:1px solid var(--qm-border);border-radius:var(--qm-radius);box-shadow:var(--qm-shadow);padding:18px 20px}',
+			'.mt-diag-hero{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 22px;margin-bottom:16px}',
+			'.qm-app .mt-diag-hero .mt-diag-title{margin:0 0 4px;font-size:19px;line-height:1.3;font-weight:700;color:var(--qm-text)}',
+			'.mt-diag-sub{font-size:12.5px;color:var(--qm-text-muted);line-height:1.5;margin:0}',
+			'.mt-diag-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:var(--qm-accent-soft);color:var(--qm-accent);border:1px solid var(--qm-accent-border);font-size:12px;font-weight:650;white-space:nowrap}',
+			'.mt-diag-dot{width:7px;height:7px;border-radius:50%;background:var(--qm-accent)}',
+			'.mt-diag-topo-card{padding:18px 20px;margin-bottom:16px}',
+			'.mt-diag-path{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr) 44px minmax(0,1fr);align-items:center;gap:10px;padding:8px 0 2px}',
+			'.mt-diag-path-node{display:flex;align-items:center;gap:12px;min-width:0;min-height:74px;padding:12px 14px;border:1px solid var(--qm-border);border-radius:var(--qm-radius-sm);background:var(--qm-surface-2)}',
+			'.mt-diag-path-icon{display:flex;align-items:center;justify-content:center;flex:0 0 32px;height:32px;border-radius:8px;background:var(--qm-accent-soft);color:var(--qm-accent);font-size:13px;font-weight:700;font-family:var(--qm-font-mono)}',
+			'.mt-diag-path-copy{display:flex;flex-direction:column;gap:3px;min-width:0}',
 			'.mt-diag-path-copy strong{font-size:13px;line-height:1.4;color:var(--qm-text)}',
-			'.mt-diag-path-copy small{font-size:11px;line-height:1.45;color:var(--qm-text-muted);overflow-wrap:anywhere}',
+			'.mt-diag-path-copy small{font-size:11.5px;line-height:1.45;color:var(--qm-text-muted);overflow-wrap:anywhere;font-family:var(--qm-font-mono)}',
 			'.mt-diag-path-line{height:2px;background:var(--qm-border);position:relative;overflow:hidden}',
-			'.mt-diag-path-line:after{content:"";display:block;width:45%;height:100%;background:var(--qm-accent);animation:qmPathFlow 2s linear infinite}',
+			'.mt-diag-path-line:after{content:"";display:block;width:45%;height:100%;background:var(--qm-accent);animation:qmPathFlow 2.2s linear infinite}',
 			'@keyframes qmPathFlow{from{transform:translateX(-110%)}to{transform:translateX(340%)}}',
-
-			/* 表单区域精美定制 (白色毛玻璃) */
-			'.qm-app .mt-diag-card .mt-diag-card-head{margin-bottom:14px;padding:0 0 12px;border:0;border-bottom:1px solid var(--qm-border-soft);border-radius:0;background:transparent;box-shadow:none}',
-			'.mt-diag-card-head h3{font-size:16px;font-weight:750;color:var(--qm-text);margin:0 0 4px;display:flex;align-items:center;gap:8px}',
+			'.qm-app .mt-diag-card .mt-diag-card-head{margin-bottom:12px;padding:0 0 10px;border:0;border-bottom:1px solid var(--qm-border-soft);border-radius:0;background:transparent;box-shadow:none}',
+			'.mt-diag-card-head h3{font-size:14.5px;font-weight:700;color:var(--qm-text);margin:0 0 3px;display:flex;align-items:center;gap:8px}',
 			'.mt-diag-card-head p{font-size:12px;color:var(--qm-text-muted);margin:0;line-height:1.5}',
 			'.mt-diag-card .cbi-map>h2,.mt-diag-card .cbi-map-descr,.mt-diag-card .cbi-section>h3{display:none}',
 			'.mt-diag-card .cbi-section{margin:0;padding:0;border:0;box-shadow:none}',
 			'.mt-diag-card .cbi-section-node{padding:0}',
-			'.qm-app .mt-diag-form-card .cbi-value{padding:13px 0;border-bottom:1px solid var(--qm-border-soft);display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:16px;align-items:start}',
+			'.qm-app .mt-diag-form-card .cbi-value{padding:11px 0;border-bottom:1px solid var(--qm-border-soft);display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:14px;align-items:start}',
 			'.mt-diag-card .cbi-value:last-child{border-bottom:0}',
-			'.qm-app .mt-diag-form-card .cbi-value-title{font-size:13px;font-weight:650;color:var(--qm-text-soft);padding-top:8px}',
-			'.mt-diag-card .cbi-value-description{font-size:11px;color:var(--qm-text-muted);margin-top:4px;line-height:1.4}',
-			'.qm-app .mt-diag-form-card .cbi-value-field{min-width:0;max-width:600px}',
-			'.mt-diag-form-card .cbi-input-text,.mt-diag-form-card select{background:var(--qm-glass);border:1px solid var(--qm-border);border-radius:10px;padding:8px 14px;font-size:13px;color:var(--qm-text);transition:all .2s ease;width:100%;max-width:560px}',
-			'.mt-diag-form-card .cbi-dynlist{max-width:560px}',
-			'.mt-diag-card .cbi-input-text:focus,.mt-diag-card select:focus{background:var(--qm-surface);border-color:var(--qm-accent);box-shadow:0 0 0 3px var(--qm-accent-soft);outline:none}',
-
-			/* 保存按钮与底部导航 */
-			'.mt-diag-footer{margin-top:20px;padding-top:16px;border-top:1px solid var(--qm-border-soft);display:flex;justify-content:flex-end}',
-			'.mt-diag-save-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 24px;border-radius:12px;font-size:13px;font-weight:750;cursor:pointer;background:var(--qm-accent-gradient);color:var(--qm-on-hero);border:0;box-shadow:0 4px 14px var(--qm-accent-border);transition:all .2s ease}',
-			'.mt-diag-save-btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px var(--qm-accent-border)}',
-			'.mt-diag-back{margin-top:16px;display:flex;gap:12px;flex-wrap:wrap}',
-			'.mt-diag-back-btn{display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:12px;font-size:12.5px;font-weight:650;color:var(--qm-text-soft);background:var(--qm-glass);border:1px solid var(--qm-border-soft);text-decoration:none;transition:all .2s ease}',
-			'.mt-diag-back-btn:hover{background:var(--qm-surface);color:var(--qm-accent);border-color:var(--qm-accent-border);transform:translateY(-1px)}',
-
-			/* 响应式适配 */
-			'@media(max-width:820px){.mt-diag-path{grid-template-columns:1fr;gap:8px}.mt-diag-path-node{min-height:0}.mt-diag-path-line{width:2px;height:20px;margin-left:30px}.mt-diag-path-line:after{width:100%;height:45%;animation:qmPathFlowVertical 2s linear infinite}@keyframes qmPathFlowVertical{from{transform:translateY(-110%)}to{transform:translateY(340%)}}.qm-app .mt-diag-form-card .cbi-value{grid-template-columns:1fr;gap:5px}.qm-app .mt-diag-form-card .cbi-value-title{padding-top:0}}',
-			'@media(max-width:560px){.mt-diag-card{padding:16px}.mt-diag-hero{flex-direction:column;align-items:flex-start}.mt-diag-badge{white-space:normal}}',
+			'.qm-app .mt-diag-form-card .cbi-value-title{font-size:12.5px;font-weight:550;color:var(--qm-text-soft);padding-top:7px}',
+			'.mt-diag-card .cbi-value-description{font-size:11.5px;color:var(--qm-text-muted);margin-top:4px;line-height:1.45}',
+			'.qm-app .mt-diag-form-card .cbi-value-field{min-width:0;max-width:560px}',
+			'.mt-diag-form-card .cbi-input-text,.mt-diag-form-card select{width:100%;max-width:520px}',
+			'.mt-diag-form-card .cbi-dynlist{max-width:520px}',
+			'.mt-diag-footer{margin-top:16px;padding-top:14px;border-top:1px solid var(--qm-border-soft);display:flex;justify-content:flex-end}',
+			'.mt-diag-save-btn{display:inline-flex;align-items:center;gap:7px;padding:8px 18px;border-radius:var(--qm-radius-xs);font-size:12.5px;font-weight:600;cursor:pointer;background:var(--qm-accent);color:#fff;border:1px solid var(--qm-accent)}',
+			'.mt-diag-back{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}',
+			'.mt-diag-back-btn{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:var(--qm-radius-xs);font-size:12.5px;font-weight:600;color:var(--qm-text-soft);background:var(--qm-surface);border:1px solid var(--qm-border);text-decoration:none}',
+			'.mt-diag-back-btn:hover{background:var(--qm-surface-2);color:var(--qm-accent);border-color:var(--qm-border-strong);text-decoration:none}',
+			'@media(max-width:820px){.mt-diag-path{grid-template-columns:1fr;gap:8px}.mt-diag-path-node{min-height:0}.mt-diag-path-line{width:2px;height:18px;margin-left:28px}.mt-diag-path-line:after{width:100%;height:45%;animation:qmPathFlowVertical 2s linear infinite}@keyframes qmPathFlowVertical{from{transform:translateY(-110%)}to{transform:translateY(340%)}}.qm-app .mt-diag-form-card .cbi-value{grid-template-columns:1fr;gap:5px}.qm-app .mt-diag-form-card .cbi-value-title{padding-top:0}}',
+			'@media(max-width:560px){.mt-diag-card{padding:14px}.mt-diag-hero{flex-direction:column;align-items:flex-start}.mt-diag-badge{white-space:normal}}',
 			'@media(prefers-reduced-motion:reduce){.mt-diag-path-line:after{animation:none;width:100%;height:100%}}'
 		].join(''));
 	},

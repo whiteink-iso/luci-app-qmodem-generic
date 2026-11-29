@@ -8,35 +8,19 @@
 /* global L */
 
 /*
- * MT5700 Soft Anime Cloned & Adapted Status Dashboard for QModem Generic
- * 白色毛玻璃 · 柔和渐变 · 纯矢量动态 SVG · 动漫座舱
+ * QModem Generic — 现代极简网管总览页 (Overview Dashboard)
  *
- * 数据约定（v2.42）：本页所有数值一律来自上游 QModem 后端（ubus 对象 qmodem）
- * 与 netifd 实时计数，任何字段缺失时显示 '--'，绝不展示虚构数据。
- *   - 实时流量：直接轮询当前物理网卡（qmodem get_stats 上报的 netdev），
- *     每 1s 读取 network.device statistics 计数差值换算速率。
- *   - AMBR 签约限速：读取 qmodem network_info 的 AMBR 字段（仅部分厂商固件
- *     上报，如 MEIG ^DSAMBR）；未上报时显示 '--'。
- *   - 邻区：qmodem get_neighborcell，按上游约定原样展示上报值。
- *   - 射频曲线：每 10s 采样 qmodem cell_info（rpcd 侧自带 10s 缓存），
- *     仅绘制真实采样点，样本不足时显示采集提示。
+ * 数据约定：全部数值直连 QModem 官方 ubus（qmodem）与 netifd 实时计数，
+ * 缺失字段如实隐藏或显示 '--'，绝不伪造数据。
+ *   - 实时速率：每 1s 读取物理网卡内核计数差值。
+ *   - 射频走势：每 10s 采样 cell_info，支持按 RSRP / SINR / RSRQ 独立量纲查看。
+ *   - 邻区列表：首屏渲染后异步获取 get_neighborcell。
  */
-
-var BROADCAST_TOWER_PATHS = [
-		'M531.131544 281.055965c11.863291-6.054469 20.424802-18.134507 20.424802-33.010584 0-19.601163-17.953885-35.279203-37.901843-35.279203s-37.901843 15.67804-37.901843 35.279203c0 14.883301 8.56151 26.956114 20.424802 33.010584-5.6282 21.168967-32.447041 122.050292-160.270031 602.896509-1.878475 7.557249 1.878475 17.007422 9.406824 20.786047l71.40372 32.027996c-0.180623 1.444981-0.288996 2.911636-0.288996 4.407191 0 20.020207 16.971298 36.254565 37.901843 36.254565 20.930545 0 37.901843-16.234358 37.901842-36.254565s-16.971298-36.254565-37.901842-36.254565c-6.206192 0-12.058364 1.437756-17.231395 3.966472-11.465922-5.519826-27.844777-13.402196-51.267914-24.68027 16.740101-9.992041 52.228826-31.168233 127.41117-76.034882 32.345892 19.44944 74.127508 44.570429 128.097537 77.017469l-50.588774 24.398499c-5.736573-2.969435-12.354585-4.674512-19.413315-4.674513-21.840883 0-39.549121 16.234358-39.549121 36.254565s17.708238 36.254565 39.549121 36.254565 39.549121-16.234358 39.549121-36.254565c0-1.076511-0.057799-2.138571-0.158948-3.186182 15.562442-7.261028 38.234188-17.838286 71.273672-33.249005 7.521124-3.778624 11.285299-13.228798 9.406824-20.786047-0.007225 0.01445-0.01445 0.007225-160.277256-602.889284z m-69.366297 263.875144c5.20193 3.576327 14.673779 10.100415 31.919623 21.963707-12.260661 8.503711-27.432958 19.02317-46.210482 32.035221 4.47944-16.949623 9.240651-34.925183 14.290859-53.998928z m16.111535-60.877035c4.255468 2.96221 9.789744 6.827534 17.000197 11.856066-7.246578 5.071882-15.446843 10.808455-24.709169 17.289194 2.499817-9.464623 5.071882-19.174893 7.708972-29.14526z m67.256625-23.307538l-31.486129 22.02873c-8.626535-6.032794-18.524652-12.961477-29.89665-20.916095 9.450174-35.683798 19.702311-74.423729 30.835887-116.494342 0 0 0.007225 0 30.546892 115.381707zM533.197866 567.183812c9.963142-6.856433 21.219541-14.60153 33.928146-23.350888 4.696187 17.729913 9.811419 37.049304 15.374595 58.095448-9.392374-6.618011-24.622471-17.354218-49.302741-34.74456z m37.901843 53.001891s-0.007225 0-57.452431 34.845708c-16.566703-10.049841-35.589874-21.588011-57.452431-34.845708 0 0 0.007225 0 57.452431-39.541896 14.97 10.302712 33.790873 23.249739 57.452431 39.541896z m-57.705303-66.960405c-9.385149-6.618011-19.81791-13.965738-31.413879-22.137103 0 0-0.007225-0.007225-31.673976-22.08653 8.886631 6.198967 19.341066 13.488895 31.673976 22.08653-0.007225 0.007225-0.007225 0.007225-31.934073 22.137103z m46.051534-38.407586c-5.837722-4.08207-14.413682-10.085965-27.021138-18.907572 5.555951-3.879773 11.733243-8.185815 18.582451-12.961476 2.62264 9.890893 5.433127 20.504276 8.438687 31.869048zM437.569046 636.326137c7.766771 4.674512 23.16304 13.944063 53.659357 32.302542l-74.105834 44.946124c5.960545-22.527249 12.737505-48.139531 20.446477-77.248666z m76.078232 45.798662c21.595236 13.004826 48.746423 29.347557 82.876866 49.895182 0 0-0.007225 0.007225-83.209212 49.237717-23.661558-14.110236-50.978918-30.409618-82.537295-49.237717 0 0 0-0.007225 82.869641-49.895182z m22.4261-13.49612c15.902012-9.572997 34.209917-20.598199 55.277735-33.277904 6.459064 24.412948 13.46722 50.884994 21.067819 79.58231-11.55262-7.008156-33.740299-20.460926-76.345554-46.304406z m-22.4261-432.34544c7.976293 0 13.965738 5.881071 13.965738 11.762142 0 7.83902-5.98222 13.720091-13.965738 13.720092s-13.965738-5.881071-13.965738-13.720092c0-5.881071 5.989445-11.762143 13.965738-11.762142zM378.006943 861.324076c4.428866-16.732876 13.228798-49.967431 30.705839-115.995823 8.94443 5.375328 30.416843 18.28623 81.995428 49.302741-28.928513 17.123021-65.782745 38.935004-112.701267 66.693082z m242.193209-116.985634c9.645246 36.427963 20.164705 76.179381 31.645077 119.5577-15.461293-9.218977-47.908334-28.581718-116.017498-69.207349 24.355149-14.529281 52.301075-31.211582 84.372421-50.350351z',
-		'M454.554794 310.685293c5.649874 7.557249 16.949623 7.557249 22.599497 0 7.535574-7.557249 7.535574-17.000198 0-24.557446-11.299749-9.442949-16.949623-22.671747-16.949623-37.786245 0-28.336071 24.485197-51.007818 52.734569-51.007817 28.249372 0 50.84887 22.671747 50.84887 51.007817 0 15.114498-5.649874 28.336071-16.949623 39.671945-7.535574 5.664324-7.535574 17.000198-1.8857 22.671746 3.764175 3.778624 9.414049 5.671549 13.185449 5.671549 3.764175 0 7.535574-1.8857 11.299749-3.778624 16.949623-17.000198 28.249372-39.671944 28.249372-64.229391 0-47.229193-37.670646-85.015438-84.755341-85.015437s-86.633816 37.786244-86.633816 85.015437c0.007225 24.550222 11.306974 47.221968 28.256597 62.336466z',
-		'M383.967488 354.041938c1.943499 1.878475 5.830497 3.749725 9.717495 3.749725 5.830497 0 11.660994-1.878475 13.604493-7.49945 5.830497-7.49945 3.886998-18.755849-3.886998-22.505573 0-1.878475-31.103209-22.505574-31.103209-78.765897 0-54.381847 29.15971-75.008946 31.103209-76.887421 7.773996-3.749725 9.717495-14.998899 3.886998-22.505574-3.886998-7.49945-15.547992-9.377925-23.321988-5.6282-1.943499 1.878475-46.651201 30.005024-46.651201 105.01397 0 73.152146 44.707702 105.02842 46.651201 105.02842z',
-		'M281.279937 249.027968c0 109.240538 62.155843 152.553834 64.034318 154.439534 3.764175 1.8857 5.649874 3.764175 9.414049 3.764175 5.649874 0 11.299749-3.764175 15.063924-7.535574 3.764175-7.535574 1.8857-18.835323-5.649875-24.485198-1.8857-1.8857-48.970395-35.784946-48.970395-126.190162s47.084695-122.418762 48.970395-124.304462c7.535574-5.649874 9.414049-16.949623 5.649875-24.485197-5.649874-7.535574-16.949623-9.414049-24.485198-3.764175-1.87125 1.8857-64.027093 43.32052-64.027093 152.561059z',
-		'M327.815539 421.211865s-68.376485-49.194367-68.376485-172.183897c0-124.882454 64.576186-170.290972 68.376485-172.183896 7.600598-3.785849 9.493523-15.136172 3.800299-22.707871-3.800299-7.571699-15.193972-9.457398-22.79457-5.678774-3.800299 3.785849-83.570457 56.766066-83.570457 200.563316 0 141.911551 79.770158 198.670392 83.570457 200.563317 1.90015 1.892925 5.700449 3.785849 9.493523 3.785849 5.700449 0 11.393673-3.785849 13.293822-7.571698 5.707674-7.557249 3.807524-18.914797-3.793074-24.586346zM620.178478 327.78664c-7.434426 3.749725-9.298451 14.998899-3.720826 22.505573 3.720825 5.6282 7.434426 7.49945 13.012051 7.49945 3.720825 0 7.434426-1.878475 9.298451-3.749725 1.8568 0 44.621003-31.876274 44.621003-105.01397 0-75.008946-42.764203-103.14272-44.621003-105.01397-7.434426-3.749725-16.732876-1.878475-22.310502 5.6282-5.577625 7.49945-3.720825 16.877374 3.720826 22.505574 1.8568 1.878475 29.744927 22.505574 29.744927 76.887421 0 56.245872-27.888127 76.880196-29.744927 78.751447z',
-		'M656.555866 124.716281c1.8857 0 48.970395 33.899246 48.970395 124.304462 0 90.405215-47.084695 124.304462-48.970395 126.190162-7.535574 5.649874-9.414049 16.949623-3.764175 24.485198 1.8857 3.764175 7.535574 7.535574 13.185449 7.535574 3.764175 0 7.535574-1.8857 9.414049-3.764175 3.764175-1.8857 64.034318-45.198995 64.034318-154.439534s-62.155843-150.675359-64.034318-152.553834c-7.535574-5.649874-18.835323-3.764175-22.599498 3.764175-5.657099 7.528349-3.7714 18.828098 3.764175 24.477972z',
-		'M712.722265 48.457427c-7.82457-3.785849-17.599865-1.892925-23.459262 5.678774-5.866622 7.571699-3.908673 18.922022 3.908673 22.707871 1.957949 1.892925 70.385008 47.301442 70.385008 172.183896 0 122.98953-66.476336 170.290972-70.385008 172.183897-7.82457 5.678774-9.775294 17.029097-3.908673 24.600796 3.908673 3.785849 9.775294 7.571699 13.683967 7.571698s7.82457-1.892925 11.733243-3.785849c1.957949-1.892925 84.0762-58.65899 84.076201-200.563317-0.007225-143.811701-82.125476-196.791917-86.034149-200.577766z',
-];
 
 return view.extend({
 	section: null,
+	activeChartKey: 'rsrp',
 
-	/* load() 只做引导并立即返回：页面骨架先画出来，数据采集在 render()
-	   之后异步进行（collectData → 原地重渲染填充），面板秒开不阻塞。 */
 	load: function() {
 		var self = this;
 		return controls.bootstrap().then(function(ctx) {
@@ -49,10 +33,6 @@ return view.extend({
 	collectData: function(section) {
 		var self = this, errors = [];
 		section = section || this.section || 'modem1';
-
-		/* 每个后端调用限时：模组忙（如重拨中）时 ubus/AT 调用可能长时间挂起，
-		   不设超时会卡住整个视图（页面永远停在「加载视图中」）。超时的分组
-		   走 fallback（空值 → UI 显示 '--'），错误记入 errors，绝不虚构数据。 */
 		var COLLECT_TIMEOUT = 20000;
 
 		function guard(promise, label, fallback, timeoutMs) {
@@ -93,15 +73,10 @@ return view.extend({
 			guard(controls.getCurrentBand(section), _('载波聚合状态'), { cells: [] }),
 			guard(controls.getInterfaceStatus(section), _('移动 IP'), {}),
 			guard(controls.getNetworkInfo(section), _('网络'), [])
-			/* 邻区扫描（get_neighborcell）是无缓存的重度 AT 操作，会长时间
-			   占用 uhttpd 线程（-n 3），放进首屏加载会拖死整个 LuCI（连概览
-			   页都无法响应）。已移到首屏渲染后异步补充，见 render()。 */
 		]).then(function(r) {
 			var iface = r[7] || {};
 			var ifname = iface.interface || '';
 			var devName = iface.l3_device || iface.device || '';
-			/* 物理网卡：优先 qmodem get_stats 上报的 netdev（上游统计实际采集口），
-			   回退 netifd 接口的三层设备。实时流量速率直接读该网卡的内核计数。 */
 			var usage = r[5] || {};
 			var netdev = (usage && usage.netdev) || devName || '';
 			var devPromise = netdev
@@ -135,7 +110,7 @@ return view.extend({
 		res = res || {};
 		var find = controls.findEntry;
 		var base = res.base || [], cell = res.cell || [], sim = res.sim || [],
-		    conn = res.conn || [], net = res.net || [];
+			conn = res.conn || [], net = res.net || [];
 		var iface = res.iface || {};
 
 		function mbpsToKbps(v) {
@@ -172,8 +147,6 @@ return view.extend({
 		data.temperature = this.cleanText(
 			find(base, 'temperature') || find(cell, 'temperature') ||
 			find(base, 'Temperature') || find(cell, 'Temperature') || '');
-		/* 归一化为纯数值：部分固件返回带单位（"53°C"/"53℃"），视图统一
-		   拼接单位，否则出现「53°C °C」双重单位 */
 		var tMatch = data.temperature.match(/-?\d+(?:\.\d+)?/);
 		data.temperature = tMatch ? tMatch[0] : '';
 		if (data.temperature && /^-?999(\.0+)?$/.test(data.temperature))
@@ -188,9 +161,7 @@ return view.extend({
 			find(net, 'Network Mode') || find(net, 'RAT') ||
 			find(base, 'Network Type') || '');
 
-		data.pci = this.cleanText(
-			find(cell, 'Physical Cell ID') || find(cell, 'PCI') ||
-			find(cell, 'pci') || '');
+		data.pci = this.cleanText(find(cell, 'Physical Cell ID') || find(cell, 'PCI') || find(cell, 'pci') || '');
 		data.tac = this.cleanText(find(cell, 'TAC') || '');
 		data.cell_id = this.cleanText(find(cell, 'Cell ID') || find(cell, 'cell_id') || '');
 		data.arfcn = this.cleanText(find(cell, 'ARFCN') || find(cell, 'arfcn') || '');
@@ -219,32 +190,23 @@ return view.extend({
 		data.sim = this.cleanText(
 			find(sim, 'SIM Status') || find(sim, 'sim_status') ||
 			find(sim, 'Status') || find(sim, 'status') || '');
-		data.iccid = this.cleanText(
-			find(sim, 'ICCID') || find(sim, 'iccid') || '');
-		data.imsi = this.cleanText(
-			find(sim, 'IMSI') || find(sim, 'imsi') || '');
+		data.iccid = this.cleanText(find(sim, 'ICCID') || find(sim, 'iccid') || '');
+		data.imsi = this.cleanText(find(sim, 'IMSI') || find(sim, 'imsi') || '');
 		data.phone_number = this.cleanText(
 			find(sim, 'Phone Number') || find(sim, 'phone_number') ||
 			find(sim, 'MSISDN') || find(sim, 'msisdn') ||
 			find(net, 'SIM Number') || find(net, 'MSISDN') || '');
 
 		data.operator_name = this.cleanText(
-			find(sim, 'ISP') ||
-			find(sim, 'operator') || find(sim, 'Operator') ||
-			find(net, 'ISP') || find(net, 'operator') ||
-			find(cell, 'ISP') || '');
+			find(sim, 'ISP') || find(sim, 'operator') || find(sim, 'Operator') ||
+			find(net, 'ISP') || find(net, 'operator') || find(cell, 'ISP') || '');
 
-		data.active_apn = this.cleanText(
-			res.apn || qosInfo.apn ||
-			find(net, 'APN') || find(sim, 'APN') || '');
+		data.active_apn = this.cleanText(res.apn || qosInfo.apn || find(net, 'APN') || find(sim, 'APN') || '');
 		data.network_interface = res.ifname || '';
 		data.qosInfo = qosInfo;
 		data.reachable = (base.length || cell.length) ? '1' : '0';
-		data.connected = controls.evalConnectionStatus({
-			conn: conn, base: base, iface: iface
-		}).connected ? '1' : '0';
+		data.connected = controls.evalConnectionStatus({ conn: conn, base: base, iface: iface }).connected ? '1' : '0';
 
-		/* ---- netifd 接口明细（全部真实数据，缺失为 ''） ---- */
 		function firstAddr(list) {
 			return (Array.isArray(list) && list[0] && list[0].address) ? String(list[0].address) : '';
 		}
@@ -255,6 +217,7 @@ return view.extend({
 		data.has_v4 = Array.isArray(iface['ipv4-address']) && iface['ipv4-address'].length > 0;
 		data.has_v6 = (Array.isArray(iface['ipv6-address']) && iface['ipv6-address'].length > 0) ||
 			(Array.isArray(iface['ipv6-prefix']) && iface['ipv6-prefix'].length > 0);
+
 		var gw = '';
 		if (Array.isArray(iface.route)) {
 			iface.route.forEach(function(rt) {
@@ -265,32 +228,26 @@ return view.extend({
 		data.gateway = gw;
 		data.mtu = (res.devStatus && res.devStatus.mtu != null) ? String(res.devStatus.mtu) : '';
 
-		/* ---- 当前载波（get_current_band，真实 pcc/scc 列表） ----
-		   返回体兼容两种封装：{cells:[...]} 与 {current_band:{cells:[...]}}
-		   （fibocom 供应商脚本用 current_band 对象包裹） */
 		var cbRaw = res.currentBand || {};
 		var cbInner = (cbRaw.current_band && typeof cbRaw.current_band === 'object') ? cbRaw.current_band : cbRaw;
 		var cells = Array.isArray(cbInner.cells) ? cbInner.cells : [];
 		var pcc = null, scc = [];
 		cells.forEach(function(c) {
 			if (!c) return;
-			if (c.role === 'pcc' && !pcc) pcc = c;
-			else if (c.role === 'scc') scc.push(c);
+			var role = String(c.role || '').toLowerCase();
+			if (role === 'pcc' && !pcc) pcc = c;
+			else if (role === 'scc') scc.push(c);
 		});
 		data.pcc = pcc;
 		data.scc = scc;
 		if (pcc && pcc.band_name)
 			data.band = this.cleanText(pcc.band_name) || data.band;
-
-		/* 频段显示补 RAT 前缀：裸数字（41）分不清 NR/LTE */
 		data.band_display = this.bandDisplay(data.sysmode_detail, data.band);
 
-		/* ---- 邻区（get_neighborcell，原样上报值；首屏后异步填充） ---- */
 		var nb = (res.neighbor && res.neighbor.neighborcell) || {};
 		data.neighbors_nr = Array.isArray(nb.NR) ? nb.NR : [];
 		data.neighbors_lte = Array.isArray(nb.LTE) ? nb.LTE : [];
 
-		/* ---- 物理网卡与累计计数（get_stats + netifd，真实值） ---- */
 		data.netdev = res.netdev || '';
 		var stats = (res.devStatus && res.devStatus.statistics) || {};
 		data.total_rx_bytes = (stats.rx_bytes != null) ? Number(stats.rx_bytes) :
@@ -320,28 +277,16 @@ return view.extend({
 		);
 	},
 
-	/* 概览键值行：后端未上报的字段整行隐藏，绝不填假值（与 network/system
-	   页的 row() 语义一致）。id 供 10s 轮询原地填充；数据尚未就绪且该行带 id
-	   时以 '…' 占位，否则返回 null。 */
 	infoRow: function(label, value, id, allowPending) {
 		var pending = !controls.hasValue(value);
 		if (pending && !(id && allowPending))
 			return null;
-		return controls.element('div', {
-			'class': 'mt-info-row',
-			'style': 'display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--mt5700-border-subtle);font-size:13px;'
-		}, [
-			controls.element('span', { 'style': 'color:var(--mt5700-text-secondary);font-weight:600;' }, label),
-			controls.element('strong', {
-				'style': 'color:var(--mt5700-text);font-weight:750;font-variant-numeric:tabular-nums;',
-				'id': id || null
-			}, pending ? '…' : String(value))
+		return controls.element('div', { 'class': 'qm-detail-row' }, [
+			controls.element('span', { 'class': 'qm-detail-k' }, label),
+			controls.element('strong', { 'class': 'qm-detail-v', 'id': id || null }, pending ? '…' : String(value))
 		]);
 	},
 
-	/* QoS 等级文本：QCI（LTE）与 5QI（NR）是两个独立上报字段，同时存在时
-	   并列展示、不互相覆盖；模组未上报时常填 0 或空串，一律视为未知 ——
-	   绝不显示成 'QCI 0'。返回 { label }，label 为空由调用方回退 '--'。 */
 	qosExplain: function(qosInfo) {
 		qosInfo = qosInfo || {};
 		var parts = [
@@ -358,16 +303,12 @@ return view.extend({
 		return prefix + ' ' + Math.round(n);
 	},
 
-	/* 速率文本：输入 Byte/s，输出 kbps 交由 controls.formatRate；无效返回 '--' */
 	rateText: function(bytesPerSec) {
 		var b = Number(bytesPerSec);
 		if (!isFinite(b) || b < 0) return '--';
 		return controls.formatRate((b * 8) / 1024);
 	},
 
-	/* 频段显示补 RAT 前缀：裸数字（41）分不清 NR/LTE —— 优先用
-	   get_current_band 的 band_name（如 NR n41，调用方先行赋给 band）；
-	   否则按制式拼 NR n41 / LTE B41；已有 n41/B41 前缀的原一化处理。 */
 	bandDisplay: function(sysmodeDetail, band) {
 		if (!controls.hasValue(band)) return '';
 		var sysU = String(sysmodeDetail || '').toUpperCase();
@@ -375,8 +316,8 @@ return view.extend({
 		if (sysU.indexOf('NR') >= 0 || sysU.indexOf('5G') >= 0) rat = 'NR';
 		else if (sysU.indexOf('LTE') >= 0 || sysU.indexOf('4G') >= 0) rat = 'LTE';
 		var s = String(band).trim();
-		if (/^n?[0-9]+$/.test(s))
-			return rat === 'LTE' ? 'LTE B' + s.replace(/^n/, '') : 'NR n' + s.replace(/^[Bb]/, '');
+		if (/^[nN]?[0-9]+$/.test(s))
+			return rat === 'LTE' ? 'LTE B' + s.replace(/^[nNbB]/, '') : 'NR n' + s.replace(/^[nNbB]/, '');
 		if (/^[Bb][0-9]+$/.test(s))
 			return rat === 'LTE' ? 'LTE ' + s.toUpperCase() : 'NR n' + s.slice(1);
 		return s;
@@ -397,7 +338,6 @@ return view.extend({
 		var rsrpNum = parseFloat(data.rsrp);
 		var hasRsrp = !isNaN(rsrpNum);
 
-		/* 载波聚合摘要（get_current_band 的真实 pcc/scc 列表） */
 		var caText = data.pcc
 			? ('PCC ' + (data.pcc.band_name || data.pcc.band || '--') +
 				(data.scc.length ? ' + SCC ' + data.scc.map(function(c) { return (c.band_name || c.band || '--'); }).join(' / ') : ''))
@@ -407,396 +347,387 @@ return view.extend({
 		var modemBar = (controls.renderModemBar && modems.length > 0) ? controls.renderModemBar(modems, res.section, function(id) {
 			controls.setStoredSection(id);
 			window.location.reload();
-		}) : E('div', {});
+		}) : null;
 
 		function svgIcon(name) {
 			var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-			svg.setAttribute('class', 'mt-card-title-icon');
 			svg.setAttribute('viewBox', '0 0 24 24');
 			svg.setAttribute('fill', 'none');
 			svg.setAttribute('stroke', 'currentColor');
-			svg.setAttribute('stroke-width', '2');
+			svg.setAttribute('stroke-width', '1.9');
 			svg.setAttribute('stroke-linecap', 'round');
 			svg.setAttribute('stroke-linejoin', 'round');
-
-			if (name === 'signal') {
-				svg.innerHTML = '<path d="M2 20h20M6 16v4M10 12v8M14 8v12M18 4v16"/>';
-			} else if (name === 'globe') {
-				svg.innerHTML = '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>';
-			} else if (name === 'activity') {
-				svg.innerHTML = '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>';
-			} else if (name === 'sim') {
-				svg.innerHTML = '<rect x="3" y="3" width="18" height="18" rx="3.5"/><rect x="8.5" y="8.5" width="7" height="7" rx="1.2"/><path d="M12 3v3M12 18v3"/>';
-			} else if (name === 'band') {
-				svg.innerHTML = '<path d="M12 21V9"/><path d="M8.6 12.6a5 5 0 0 1 6.8 0"/><path d="M5.4 9.2a9.6 9.6 0 0 1 13.2 0"/>';
-			} else if (name === 'layers') {
-				svg.innerHTML = '<path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="m3 13 9 5 9-5"/>';
-			} else if (name === 'ip') {
-				svg.innerHTML = '<rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/>';
-			} else if (name === 'ipv6') {
-				svg.innerHTML = '<circle cx="12" cy="12" r="10"/><path d="m10 15 5-3-5-3v6Z"/>';
-			} else if (name === 'internet') {
-				svg.innerHTML = '<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>';
-			} else {
-				svg.innerHTML = '<circle cx="12" cy="12" r="9"/>';
-			}
+			svg.setAttribute('aria-hidden', 'true');
+			var paths = {
+				signal: '<path d="M2 20h20M6 16v4M10 12v8M14 8v12M18 4v16"/>',
+				globe: '<circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5a14.5 14.5 0 0 1 3.8 9.5 14.5 14.5 0 0 1-3.8 9.5 14.5 14.5 0 0 1-3.8-9.5 14.5 14.5 0 0 1 3.8-9.5z"/>',
+				activity: '<path d="M22 12h-4l-3 8L9 4l-3 8H2"/>',
+				sim: '<rect x="5" y="3" width="14" height="18" rx="2.5"/><rect x="9" y="10" width="6" height="6" rx="1"/>',
+				tower: '<path d="M12 21V9"/><path d="m9 21 3-8 3 8"/><path d="M8.5 12.5a5 5 0 0 1 7 0"/><path d="M5.5 9.5a9.2 9.2 0 0 1 13 0"/>',
+				refresh: '<polyline points="23 4 23 10 17 10"/><path d="M20.5 15a9 9 0 1 1-2.2-9.4L23 10"/>',
+				list: '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/>'
+			};
+			svg.innerHTML = paths[name] || '<circle cx="12" cy="12" r="9"/>';
 			return svg;
 		}
 
-		function createCellularTowerSvg(size) {
-			var px = size || 54;
-			var wrap = E('div', { 'class': 'mt-tower-svg-box', 'style': 'width:' + px + 'px;height:' + px + 'px;' });
-			var svg = '<svg viewBox="0 0 1024 1024" width="' + px + '" height="' + px + '" fill="currentColor" aria-hidden="true">';
-			for (var i = 0; i < BROADCAST_TOWER_PATHS.length; i++) {
-				svg += '<path d="' + BROADCAST_TOWER_PATHS[i] + '"></path>';
-			}
-			svg += '</svg>';
-			wrap.innerHTML = svg;
-			return wrap;
-		}
-
-		function netFlowLink() {
-			return E('div', { 'class': 'mt-net-link' }, [
-				E('span', { 'class': 'mt-net-link-dot' }),
-				E('span', { 'class': 'mt-net-link-line' }),
-				E('span', { 'class': 'mt-net-link-dot' })
+		function copyableFact(label, val, id, wide) {
+			var has = controls.hasValue(val);
+			var valEl = E('span', {
+				'class': 'qm-net-fact-v' + (has ? ' is-copyable' : ''),
+				'id': id || null,
+				'title': has ? (String(val) + '（点击复制）') : '',
+				'click': has ? function() {
+					try {
+						if (navigator.clipboard && navigator.clipboard.writeText) {
+							navigator.clipboard.writeText(String(val));
+							controls.notify(null, E('p', {}, _('已复制：') + String(val)));
+						}
+					} catch (e) {}
+				} : null
+			}, has ? String(val) : '--');
+			return E('div', { 'class': 'qm-net-fact' + (wide ? ' is-wide' : '') }, [
+				E('span', { 'class': 'qm-net-fact-k' }, label),
+				valEl
 			]);
 		}
 
-		function netInfoCell(icon, label, id, val) {
-			return E('div', { 'class': 'mt-net-info-cell' }, [
-				E('span', { 'class': 'mt-net-ico' }, [ svgIcon(icon) ]),
-				E('div', { 'class': 'mt-net-info-txt' }, [
-					E('span', { 'class': 'mt-net-lbl' }, label),
-					E('span', { 'class': 'mt-net-val', 'id': id }, String(val || '--'))
-				])
-			]);
-		}
-
-		/* 迷你趋势图：由真实采样数组绘制，样本不足时显示占位说明 */
-		function liveSparkline(box, samples, color, unitLabel) {
+		function liveSparkline(box, samples, color, emptyLabel) {
 			if (!box) return;
 			if (!samples || samples.length < 2) {
-				box.innerHTML = '<div style="font-size:10px;color:var(--mt5700-text-muted);font-weight:700;white-space:nowrap;">' +
-					(unitLabel || '采样中…') + '</div>';
+				box.innerHTML = '<span style="font-size:11px;color:var(--qm-text-muted);white-space:nowrap;">' + (emptyLabel || '采样中…') + '</span>';
 				return;
 			}
 			var minV = Math.min.apply(null, samples);
 			var maxV = Math.max.apply(null, samples);
-			var range = (maxV - minV) || Math.max(1, maxV * 0.2);
-			var pts = [];
-			var w = 100, h = 36;
+			var range = (maxV - minV) || Math.max(1, maxV * 0.25);
+			var pts = [], w = 96, h = 32;
 			for (var i = 0; i < samples.length; i++) {
 				var x = (i / (samples.length - 1)) * w;
-				var y = h - 6 - ((samples[i] - minV) / range) * (h - 12);
+				var y = h - 4 - ((samples[i] - minV) / range) * (h - 8);
 				pts.push(x.toFixed(1) + ' ' + y.toFixed(1));
 			}
 			var pathD = 'M ' + pts.join(' L ');
-			var gradId = 'spark-grad-' + (box.id || 'x');
+			var gradId = 'qm-sp-' + (box.id || 'x');
 			box.innerHTML =
-				'<svg viewBox="0 0 100 36" width="94" height="34">' +
-				'  <defs>' +
-				'    <linearGradient id="' + gradId + '" x1="0" y1="0" x2="0" y2="1">' +
-				'      <stop offset="0%" stop-color="' + color + '" stop-opacity="0.4"/>' +
-				'      <stop offset="100%" stop-color="' + color + '" stop-opacity="0.0"/>' +
-				'    </linearGradient>' +
-				'  </defs>' +
-				'  <path d="' + pathD + ' L 100 36 L 0 36 Z" fill="url(#' + gradId + ')"/>' +
-				'  <path d="' + pathD + '" fill="none" stroke="' + color + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+				'<svg viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '">' +
+				'<defs><linearGradient id="' + gradId + '" x1="0" y1="0" x2="0" y2="1">' +
+				'<stop offset="0%" stop-color="' + color + '" stop-opacity="0.26"/>' +
+				'<stop offset="100%" stop-color="' + color + '" stop-opacity="0.0"/>' +
+				'</linearGradient></defs>' +
+				'<path d="' + pathD + ' L ' + w + ' ' + h + ' L 0 ' + h + ' Z" fill="url(#' + gradId + ')"/>' +
+				'<path d="' + pathD + '" fill="none" stroke="' + color + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' +
 				'</svg>';
 		}
 
-		/* 邻区表：get_neighborcell 原样上报值（上游约定不做换算）。
-		   邻区数据首屏后异步获取，这里只负责按传入数据构建表格。 */
 		function buildNeighborTableInto(box, nbData) {
 			if (!box) return;
 			var nr = (nbData && Array.isArray(nbData.NR)) ? nbData.NR : [];
 			var lte = (nbData && Array.isArray(nbData.LTE)) ? nbData.LTE : [];
 			var rows = [];
+			function pick(c, keys) {
+				for (var i = 0; i < keys.length; i++) {
+					if (c[keys[i]] != null && c[keys[i]] !== '') return String(c[keys[i]]);
+				}
+				return '--';
+			}
 			function addRows(list, rat) {
 				list.forEach(function(c) {
-					if (!c || (c.pci == null && c.arfcn == null)) return;
+					if (!c || (c.pci == null && c.arfcn == null && c.earfcn == null)) return;
 					rows.push(E('tr', {}, [
-						E('td', {}, rat),
-						E('td', {}, String(c.pci != null && c.pci !== '' ? c.pci : '--')),
-						E('td', {}, String(c.arfcn != null && c.arfcn !== '' ? c.arfcn : '--')),
-						E('td', {}, String(c.band != null && c.band !== '' ? c.band : '--')),
-						E('td', {}, c.ss_rsrp != null && c.ss_rsrp !== '' ? String(c.ss_rsrp) + ' (上报)' : '--'),
-						E('td', {}, c.ss_sinr != null && c.ss_sinr !== '' ? String(c.ss_sinr) + ' (上报)' : '--')
+						E('td', {}, E('span', { 'class': 'qm-ov-tag' + (rat === 'NR' ? ' is-accent' : '') }, rat)),
+						E('td', {}, pick(c, ['pci'])),
+						E('td', {}, pick(c, ['arfcn', 'earfcn'])),
+						E('td', {}, pick(c, ['band', 'band_name'])),
+						E('td', {}, pick(c, ['ss_rsrp', 'rsrp'])),
+						E('td', {}, pick(c, ['ss_sinr', 'sinr']))
 					]));
 				});
 			}
 			addRows(nr, 'NR');
 			addRows(lte, 'LTE');
 
-			var thead = E('thead', {}, [
-				E('tr', {}, [
-					E('th', {}, 'RAT'), E('th', {}, 'PCI'), E('th', {}, 'ARFCN'),
-					E('th', {}, '频段'), E('th', {}, 'RSRP'), E('th', {}, 'SINR')
-				])
-			]);
-
 			if (!rows.length) {
-				rows.push(E('tr', {}, [
-					E('td', { 'colspan': '6', 'style': 'text-align:center;color:var(--mt5700-text-muted);padding:10px 0;' },
-						'后端未上报邻区信息 (get_neighborcell)')
-				]));
+				box.replaceChildren(E('div', { 'class': 'qm-empty', 'style': 'padding:18px 8px;' }, '当前模组未上报邻区信息'));
+				return;
 			}
-
-			box.replaceChildren(E('div', { 'class': 'mt5700-table-wrapper' }, [
-				E('table', { 'class': 'mt5700-table' }, [ thead, E('tbody', {}, rows) ])
-			]));
+			var table = E('table', { 'class': 'qm-nb-table' }, [
+				E('thead', {}, E('tr', {}, [
+					E('th', {}, '制式'), E('th', {}, 'PCI'), E('th', {}, '频点'),
+					E('th', {}, '频段'), E('th', {}, 'RSRP'), E('th', {}, 'SINR')
+				])),
+				E('tbody', {}, rows)
+			]);
+			box.replaceChildren(E('div', { 'class': 'qm-table-wrap' }, [ table ]));
 		}
 
-		/* 射频历史曲线：只画真实采样点 */
+		var CHART_DEFS = {
+			rsrp: { label: 'RSRP', unit: 'dBm', min: -120, max: -60, color: 'var(--qm-accent)', ticks: [-60, -90, -120] },
+			sinr: { label: 'SINR', unit: 'dB', min: 0, max: 35, color: 'var(--qm-ok)', ticks: [35, 18, 0] },
+			rsrq: { label: 'RSRQ', unit: 'dB', min: -20, max: -3, color: 'var(--qm-warn)', ticks: [-3, -12, -20] }
+		};
+
 		function drawSignalChart() {
 			var box = self._live && self._live.chart;
 			if (!box) return;
+			var key = self.activeChartKey || 'rsrp';
+			var def = CHART_DEFS[key] || CHART_DEFS.rsrp;
 			var samples = self.signalSamples || [];
+			var validPts = [];
+			var w = 540, h = 168, padL = 42, padR = 14, padT = 14, padB = 22;
+			var cW = w - padL - padR, cH = h - padT - padB;
+
 			if (samples.length < 2) {
-				box.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:180px;font-size:12px;color:var(--mt5700-text-muted);font-weight:700;">' +
-					'正在采集真实遥测（每 10s 采样 cell_info）…</div>';
+				box.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:152px;font-size:12px;color:var(--qm-text-muted);">' +
+					'正在等待实时采样（每 10 秒记录一次 ' + def.label + '）…</div>';
 				return;
 			}
-			var series = [
-				{ key: 'rsrp', color: '#0ea5e9', min: -120, max: -60, width: 2.6 },
-				{ key: 'sinr', color: '#10b981', min: 0, max: 35, width: 2.2 },
-				{ key: 'rsrq', color: '#a855f7', min: -20, max: -5, width: 2.0 }
-			];
-			var w = 540, h = 260, padL = 46, padR = 24, padT = 20, padB = 30;
-			var cW = w - padL - padR, cH = h - padT - padB;
-			var n = samples.length;
 
-			function coordsOf(s) {
-				var coords = [];
-				for (var i = 0; i < n; i++) {
-					var v = parseFloat(samples[i][s.key]);
-					if (!isFinite(v)) { coords.push(null); continue; }
-					var clamped = Math.max(s.min, Math.min(s.max, v));
-					var x = padL + (i / (n - 1)) * cW;
-					var y = padT + (1 - (clamped - s.min) / (s.max - s.min)) * cH;
-					coords.push([x, y]);
-				}
-				return coords;
+			for (var i = 0; i < samples.length; i++) {
+				var v = parseFloat(samples[i][key]);
+				if (!isFinite(v)) continue;
+				var clamped = Math.max(def.min, Math.min(def.max, v));
+				var x = padL + (i / (samples.length - 1)) * cW;
+				var y = padT + (1 - (clamped - def.min) / (def.max - def.min)) * cH;
+				validPts.push([x, y, v]);
 			}
 
-			function pathOf(coords) {
-				var d = '', started = false;
-				for (var i = 0; i < coords.length; i++) {
-					if (!coords[i]) { started = false; continue; }
-					d += (started ? ' L ' : ' M ') + coords[i][0].toFixed(1) + ' ' + coords[i][1].toFixed(1);
-					started = true;
-				}
-				return d.trim();
+			if (validPts.length < 2) {
+				box.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:152px;font-size:12px;color:var(--qm-text-muted);">' +
+					'暂无足够的 ' + def.label + ' 有效样本</div>';
+				return;
 			}
 
-			var inner = '';
-			inner += '<line x1="' + padL + '" y1="' + padT + '" x2="' + (w - padR) + '" y2="' + padT + '" stroke="var(--mt5700-border-subtle)" stroke-dasharray="3,3"/>';
-			inner += '<line x1="' + padL + '" y1="' + (padT + cH * 0.5) + '" x2="' + (w - padR) + '" y2="' + (padT + cH * 0.5) + '" stroke="var(--mt5700-border-subtle)" stroke-dasharray="3,3"/>';
-			inner += '<line x1="' + padL + '" y1="' + (padT + cH) + '" x2="' + (w - padR) + '" y2="' + (padT + cH) + '" stroke="var(--mt5700-border-subtle)"/>';
-			inner += '<text x="' + (padL - 8) + '" y="' + (padT + 4) + '" text-anchor="end" font-size="10" fill="var(--mt5700-text-muted)" font-weight="700">-60</text>';
-			inner += '<text x="' + (padL - 8) + '" y="' + (padT + cH * 0.5 + 4) + '" text-anchor="end" font-size="10" fill="var(--mt5700-text-muted)" font-weight="700">-90</text>';
-			inner += '<text x="' + (padL - 8) + '" y="' + (padT + cH + 4) + '" text-anchor="end" font-size="10" fill="var(--mt5700-text-muted)" font-weight="700">-120</text>';
-			series.forEach(function(s) {
-				var d = pathOf(coordsOf(s));
-				if (d)
-					inner += '<path d="' + d + '" fill="none" stroke="' + s.color + '" stroke-width="' + s.width + '" stroke-linecap="round"/>';
+			var d = validPts.map(function(p, idx) {
+				return (idx === 0 ? 'M ' : 'L ') + p[0].toFixed(1) + ' ' + p[1].toFixed(1);
+			}).join(' ');
+			var area = d + ' L ' + validPts[validPts.length - 1][0].toFixed(1) + ' ' + (padT + cH) +
+				' L ' + validPts[0][0].toFixed(1) + ' ' + (padT + cH) + ' Z';
+			var last = validPts[validPts.length - 1];
+			var gradId = 'qm-rf-grad-' + key;
+
+			var svg = '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;height:auto;display:block;">' +
+				'<defs><linearGradient id="' + gradId + '" x1="0" y1="0" x2="0" y2="1">' +
+				'<stop offset="0%" stop-color="' + def.color + '" stop-opacity="0.22"/>' +
+				'<stop offset="100%" stop-color="' + def.color + '" stop-opacity="0.0"/>' +
+				'</linearGradient></defs>';
+
+			[0, 0.5, 1].forEach(function(ratio, idx) {
+				var gy = padT + cH * ratio;
+				svg += '<line x1="' + padL + '" y1="' + gy.toFixed(1) + '" x2="' + (w - padR) + '" y2="' + gy.toFixed(1) + '" stroke="var(--qm-border)" stroke-dasharray="' + (idx === 2 ? '0' : '3,3') + '"/>';
+				svg += '<text x="' + (padL - 8) + '" y="' + (gy + 3.5).toFixed(1) + '" text-anchor="end" font-size="10" font-family="var(--qm-font-mono)" fill="var(--qm-text-muted)">' + def.ticks[idx] + '</text>';
 			});
-			box.innerHTML = '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;height:auto;display:block;">' + inner + '</svg>';
+
+			svg += '<path d="' + area + '" fill="url(#' + gradId + ')"/>';
+			svg += '<path d="' + d + '" fill="none" stroke="' + def.color + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>';
+			svg += '<circle cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="3.5" fill="' + def.color + '" stroke="var(--qm-surface)" stroke-width="1.5"/>';
+			svg += '<text x="' + (w - padR) + '" y="' + (h - 5) + '" text-anchor="end" font-size="10" font-family="var(--qm-font-mono)" fill="var(--qm-text-muted)">最新 ' + last[2] + ' ' + def.unit + ' · ' + validPts.length + ' 采样点</text>';
+			svg += '</svg>';
+			box.innerHTML = svg;
 		}
 
-		// Main Anime Container
-		var layout = E('div', { 'class': 'mt-anime-container mt5700-page qm-app' + (enter ? ' qm-enter' : '') });
+		/* ================= 主容器 ================= */
+		var layout = E('div', { 'class': 'mt5700-page qm-app' + (enter ? ' qm-enter' : '') });
 
-		// 0. Soft Anime Hero Card (Streamlined & Compact)
-		/* 副标题改为真实数据摘要（制式/频段/CA/运营商），不再是写死文案；
-		   数据异步到达前显示读取占位。徽标与型号 tag 同样留 id 供异步填充。 */
-		/* hero 摘要：制式/频段/CA。运营商不进 hero（下方「运营商归属」卡片
-		   已展示，重复导致手机端摘要行过长换行） */
-		var heroDescParts = [data.sysmode_detail, data.band_display || data.band, caText]
-			.filter(function(v) { return controls.hasValue(v); });
-		var heroCard = E('section', { 'class': 'mt5700-hero-card mt-hero-card', 'style': 'padding:10px 20px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;' }, [
-			E('div', { 'class': 'mt5700-hero-content mt-hero-left', 'style': 'display:flex;flex-direction:column;gap:3px;min-width:0;' }, [
-				E('div', { 'style': 'display:flex;align-items:center;gap:10px;flex-wrap:wrap;' }, [
-					E('h2', { 'style': 'margin:0;font-size:20px;font-weight:850;color:var(--mt5700-text);letter-spacing:-0.02em;line-height:1.2;' }, 'QModem'),
-					E('span', { 'id': 'qm-hero-badge', 'class': 'mt-badge-online', 'style': connected ? 'padding:2px 10px;font-size:11px;' : 'padding:2px 10px;font-size:11px;background:var(--mt5700-danger-pale);color:var(--mt5700-danger);' }, [
-						E('span', { 'class': 'mt-beacon-dot', 'style': connected ? '' : 'background:var(--mt5700-danger);' }),
-						E('span', { 'id': 'qm-hero-badge-text' }, connected ? '5G 链路就绪' : (data.reachable ? '等待驻网' : '读取模组状态中…'))
+		/* 0. 顶部极简状态条（无看板娘、无二次元背景） */
+		var statusClass = connected ? 'is-ok' : (data.reachable === '1' ? 'is-warn' : 'is-danger');
+		var statusLabel = connected ? '已连接' : (data.reachable === '1' ? '等待驻网' : '读取状态中…');
+		var metaChips = [];
+		if (data.sysmode_detail) metaChips.push(E('span', { 'class': 'qm-ov-chip', 'id': 'qm-hero-rat' }, data.sysmode_detail));
+		if (data.band_display || data.band) metaChips.push(E('span', { 'class': 'qm-ov-chip', 'id': 'qm-hero-band' }, data.band_display || data.band));
+		if (caText) metaChips.push(E('span', { 'class': 'qm-ov-chip', 'id': 'qm-hero-ca' }, caText));
+		if (data.temperature) metaChips.push(E('span', { 'class': 'qm-ov-chip' }, data.temperature + ' °C'));
+
+		var refreshBtn = E('button', {
+			'type': 'button',
+			'class': 'qm-btn',
+			'click': function(ev) {
+				var btn = ev.currentTarget;
+				btn.disabled = true;
+				self.collectData(self.section).then(function(full) {
+					var live = self._live;
+					if (full && live && live.root && live.root.parentNode) {
+						var fresh = self.render(full);
+						live.root.parentNode.replaceChild(fresh, live.root);
+					}
+				}).catch(function() { btn.disabled = false; });
+			}
+		}, [ svgIcon('refresh'), E('span', {}, '刷新') ]);
+
+		var header = E('section', { 'class': 'qm-ov-header' }, [
+			E('div', { 'class': 'qm-ov-header-left' }, [
+				E('div', { 'class': 'qm-ov-title-row' }, [
+					E('h2', { 'class': 'qm-ov-model', 'id': 'qm-hero-model' }, data.model || 'QModem 蜂窝模组'),
+					E('span', { 'id': 'qm-hero-badge', 'class': 'qm-ov-status-pill ' + statusClass }, [
+						E('span', { 'class': 'qm-ov-dot' }),
+						E('span', { 'id': 'qm-hero-badge-text' }, statusLabel)
 					])
 				]),
-				/* 型号徽标与摘要同行：手机窄屏下标题行的型号徽标会被挤压到
-				   不可见；摘要行内容短，放这里空间充裕（超长时摘要省略号让位） */
-				E('p', { 'id': 'qm-hero-desc', 'style': 'margin:0;font-size:12px;color:var(--mt5700-text-secondary);line-height:1.3;display:flex;align-items:center;gap:8px;min-width:0;' }, [
-					E('span', { 'id': 'qm-hero-model', 'class': 'mt-pill-tag', 'style': 'display:' + (data.model ? 'inline-flex' : 'none') + ';background:rgba(139,92,246,0.15);color:var(--mt5700-accent);font-weight:800;padding:1px 8px;font-size:11px;white-space:nowrap;flex:0 0 auto;' }, data.model || ''),
-					E('span', { 'id': 'qm-hero-desc-text', 'style': 'flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;' },
-						heroDescParts.length ? heroDescParts.join(' · ') : '正在读取模组数据…')
-				])
+				E('div', { 'class': 'qm-ov-meta-row', 'id': 'qm-hero-desc' },
+					metaChips.length ? metaChips : [ E('span', { 'id': 'qm-hero-desc-text' }, '正在同步模组信息…') ]
+				)
 			]),
-			E('div', { 'class': 'mt-hero-right', 'style': 'display:flex;align-items:center;gap:14px;' }, [
+			E('div', { 'class': 'qm-ov-header-right' }, [
 				modemBar,
-				/* 看板娘必须包在 .mt-mascot-avatar 圆容器里：全局 CSS 给裸
-				   .mt-mascot-img 施加 width/height:100%!important（为「容器内
-				   填充图」设计），裸图会按固有尺寸渲染，把英雄栏撑到 300px+ */
-				E('div', { 'class': 'mt-mascot-avatar' }, [
-					E('img', { 'class': 'mt-mascot-img', 'src': '/luci-static/resources/qmodem-generic/mascot.png', 'alt': 'Mascot' })
-				])
+				refreshBtn
 			])
 		]);
-		layout.appendChild(heroCard);
+		layout.appendChild(header);
 
-		// 1. Top 3 Primary Stat Cards Grid (mt-stat-grid)
-		var statGrid = E('div', { 'class': 'mt-stat-grid' });
+		/* 1. 核心三联卡片网格 */
+		var statGrid = E('div', { 'class': 'qm-ov-grid-3' });
 		layout.appendChild(statGrid);
 
-		// Card 1: 信号强度（cell_info 真实值）
-		var qualLabel = hasRsrp ? (rsrpNum >= -85 ? '极优' : rsrpNum >= -95 ? '良好' : rsrpNum >= -105 ? '一般' : '较弱') : '';
-		var qualColor = hasRsrp ? (rsrpNum >= -85 ? 'var(--mt5700-green)' : rsrpNum >= -95 ? 'var(--mt5700-cyan)' : rsrpNum >= -105 ? 'var(--mt5700-amber)' : 'var(--mt5700-danger)') : '';
-		var qualBg = hasRsrp ? (rsrpNum >= -85 ? 'var(--mt5700-green-pale)' : rsrpNum >= -95 ? 'var(--mt5700-cyan-pale)' : rsrpNum >= -105 ? 'rgba(245,158,11,0.15)' : 'rgba(239,68,68,0.15)') : '';
+		/* Card 1: 射频信号质量 */
+		var qualLabel = hasRsrp ? (rsrpNum >= -85 ? '极优' : rsrpNum >= -95 ? '良好' : rsrpNum >= -105 ? '一般' : '较弱') : '无信号';
+		var qualTone = hasRsrp ? (rsrpNum >= -85 ? 'ok' : rsrpNum >= -95 ? 'accent' : rsrpNum >= -105 ? 'warn' : 'danger') : 'muted';
+		var qualColor = qualTone === 'muted' ? 'var(--qm-text-muted)' : 'var(--qm-' + qualTone + ')';
+		var qualSoft = qualTone === 'muted' ? 'var(--qm-surface-2)' : 'var(--qm-' + qualTone + '-soft)';
+		var activeBars = !hasRsrp ? 0 : (rsrpNum >= -80 ? 5 : rsrpNum >= -90 ? 4 : rsrpNum >= -100 ? 3 : rsrpNum >= -110 ? 2 : 1);
+		var rsrpPct = hasRsrp ? Math.max(4, Math.min(100, Math.round(((rsrpNum + 120) / 55) * 100))) : 0;
 
-		var cardSig = E('div', { 'class': 'mt-card' }, [
-			E('div', { 'class': 'mt-card-head' }, [
-				E('div', { 'class': 'mt-card-title' }, [
-					svgIcon('signal'),
-					E('span', {}, '射频信号强度与空间波束')
-				]),
-				E('span', { 'class': 'mt-pill-tag', 'id': 'sig-rat-tag', 'style': 'background:rgba(139,92,246,0.15);color:var(--mt5700-accent);font-weight:800;' }, data.sysmode_detail || '--')
+		var barHeights = [10, 16, 22, 28, 34];
+		var signalBars = barHeights.map(function(bh, idx) {
+			return E('span', {
+				'class': 'qm-sig-bar',
+				'style': 'height:' + bh + 'px;background:' + (idx < activeBars ? qualColor : 'var(--qm-border)') + ';'
+			});
+		});
+
+		/* 第 3 个子指标优先展示带宽或温度，避免与主读数 RSRP 重复 */
+		var thirdLabel = data.dl_bw ? '下行带宽' : (data.temperature ? '芯片温度' : 'RSRP');
+		var thirdVal = data.dl_bw ? data.dl_bw : (data.temperature ? data.temperature + ' °C' : ((data.rsrp || '--') + (data.rsrp ? ' dBm' : '')));
+
+		var cardSig = E('section', { 'class': 'qm-ov-card' }, [
+			E('div', { 'class': 'qm-ov-card-head' }, [
+				E('div', { 'class': 'qm-ov-card-title' }, [ svgIcon('signal'), E('span', {}, '射频信号质量') ]),
+				E('span', { 'class': 'qm-ov-tag is-accent', 'id': 'sig-rat-tag' }, data.sysmode_detail || '--')
 			]),
-			E('div', { 'class': 'mt-sig-main-row' }, [
-				E('div', { 'class': 'mt-sig-val-group' }, [
-					E('div', { 'class': 'mt-sig-num-line' }, [
-						E('span', { 'class': 'mt-sig-large-num', 'id': 'sig-rsrp-display' }, data.rsrp || '--'),
-						E('span', { 'class': 'mt-sig-unit' }, data.rsrp ? 'dBm' : '')
+			E('div', { 'class': 'qm-sig-hero' }, [
+				E('div', { 'class': 'qm-sig-value-wrap' }, [
+					E('div', { 'class': 'qm-sig-num-row' }, [
+						E('span', { 'class': 'qm-sig-num', 'id': 'sig-rsrp-display' }, data.rsrp || '--'),
+						E('span', { 'class': 'qm-sig-unit' }, data.rsrp ? 'dBm' : '')
 					]),
-					qualLabel ? E('div', { 'class': 'mt-sig-quality-pill', 'style': 'background:' + qualBg + ';color:' + qualColor + ';' }, [
-						E('span', { 'class': 'mt-beacon-dot', 'style': 'background:' + qualColor + ';' }),
-						E('span', { 'id': 'sig-quality-text' }, qualLabel)
-					]) : null
-				]),
-				E('div', { 'class': 'mt-sig-cellular-box' }, [
-					E('div', { 'style': 'display:flex;align-items:flex-end;gap:4px;height:44px;' }, [
-						E('div', { 'style': 'width:8px;height:12px;background:' + (qualColor || 'var(--mt5700-border-subtle)') + ';border-radius:2px;' }),
-						E('div', { 'style': 'width:8px;height:22px;background:' + (qualColor || 'var(--mt5700-border-subtle)') + ';border-radius:2px;' }),
-						E('div', { 'style': 'width:8px;height:32px;background:' + (qualColor || 'var(--mt5700-border-subtle)') + ';border-radius:2px;' }),
-						E('div', { 'style': 'width:8px;height:44px;background:' + (hasRsrp && rsrpNum >= -95 ? qualColor : 'var(--mt5700-border-subtle)') + ';border-radius:2px;' })
+					E('span', { 'class': 'qm-sig-quality', 'style': 'background:' + qualSoft + ';color:' + qualColor + ';' }, [
+						E('span', { 'class': 'qm-ov-dot' }),
+						E('span', { 'id': 'sig-quality-text' }, 'RSRP · ' + qualLabel)
 					])
+				]),
+				E('div', { 'class': 'qm-sig-bars', 'aria-label': qualLabel }, signalBars)
+			]),
+			E('div', { 'class': 'qm-sig-meter' }, [
+				E('div', { 'class': 'qm-sig-meter-track' }, [
+					E('div', { 'class': 'qm-sig-meter-fill', 'style': 'width:' + rsrpPct + '%;background:' + qualColor + ';' })
+				]),
+				E('div', { 'class': 'qm-sig-meter-scale' }, [
+					E('span', {}, '-120'), E('span', {}, '-95'), E('span', {}, '-65 dBm')
 				])
 			]),
-			E('div', { 'class': 'mt-sig-sub-metrics' }, [
-				E('div', { 'class': 'mt-sub-metric-item' }, [
-					E('span', { 'class': 'mt-sub-metric-label' }, 'RSRP'),
-					E('span', { 'class': 'mt-sub-metric-val', 'id': 'sig-sub-rsrp' }, (data.rsrp || '--') + (data.rsrp ? ' dBm' : ''))
+			E('div', { 'class': 'qm-sig-metrics' }, [
+				E('div', { 'class': 'qm-sig-tile' }, [
+					E('span', { 'class': 'qm-sig-tile-label' }, 'RSRQ'),
+					E('span', { 'class': 'qm-sig-tile-val', 'id': 'sig-sub-rsrq' }, (data.rsrq || '--') + (data.rsrq ? ' dB' : ''))
 				]),
-				E('div', { 'class': 'mt-sub-metric-item' }, [
-					E('span', { 'class': 'mt-sub-metric-label' }, 'RSRQ'),
-					E('span', { 'class': 'mt-sub-metric-val', 'id': 'sig-sub-rsrq' }, (data.rsrq || '--') + (data.rsrq ? ' dB' : ''))
+				E('div', { 'class': 'qm-sig-tile' }, [
+					E('span', { 'class': 'qm-sig-tile-label' }, 'SINR'),
+					E('span', { 'class': 'qm-sig-tile-val', 'id': 'sig-sub-sinr' }, (data.sinr || '--') + (data.sinr ? ' dB' : ''))
 				]),
-				E('div', { 'class': 'mt-sub-metric-item' }, [
-					E('span', { 'class': 'mt-sub-metric-label' }, 'SINR'),
-					E('span', { 'class': 'mt-sub-metric-val', 'id': 'sig-sub-sinr' }, (data.sinr || '--') + (data.sinr ? ' dB' : ''))
+				E('div', { 'class': 'qm-sig-tile' }, [
+					E('span', { 'class': 'qm-sig-tile-label' }, thirdLabel),
+					E('span', { 'class': 'qm-sig-tile-val', 'id': 'sig-sub-rsrp' }, thirdVal)
 				])
 			])
 		]);
 		statGrid.appendChild(cardSig);
 
-		// Card 2: 网络状态与基站拓扑（netifd / cell_info / get_current_band 真实值）
-		var cardNet = E('div', { 'class': 'mt-card' }, [
-			E('div', { 'class': 'mt-card-head' }, [
-				E('div', { 'class': 'mt-card-title' }, [
-					svgIcon('globe'),
-					E('span', {}, '网络状态与基站拓扑链路')
-				]),
-				E('span', { 'class': 'mt-pill-tag', 'style': connected ? 'background:rgba(16,185,129,0.15);color:var(--mt5700-green);font-weight:800;' : 'background:rgba(239,68,68,0.15);color:var(--mt5700-danger);font-weight:800;' }, [
-					E('span', { 'class': 'mt-beacon-dot', 'style': connected ? 'background:var(--mt5700-green);' : 'background:var(--mt5700-danger);' }),
-					E('span', {}, connected ? '已建立链路' : '链路断开')
+		/* Card 2: 网络链路状态 */
+		var stackText = (data.has_v4 && data.has_v6) ? 'IPv4 / IPv6' : (data.has_v4 ? 'IPv4' : (data.has_v6 ? 'IPv6' : '--'));
+		var cardNet = E('section', { 'class': 'qm-ov-card' }, [
+			E('div', { 'class': 'qm-ov-card-head' }, [
+				E('div', { 'class': 'qm-ov-card-title' }, [ svgIcon('globe'), E('span', {}, '网络链路状态') ]),
+				E('span', { 'class': 'qm-ov-tag ' + (connected ? 'is-ok' : 'is-danger') }, [
+					E('span', { 'class': 'qm-ov-dot' }),
+					E('span', {}, connected ? '链路正常' : '未连接')
 				])
 			]),
-			E('div', { 'class': 'mt-net-flow' }, [
-				E('div', { 'class': 'mt-net-node' }, [
-					E('div', { 'class': 'mt-net-node-icon' }, [ svgIcon('sim') ]),
-					E('span', { 'class': 'mt-net-node-title' }, 'SIM 卡'),
-					E('span', { 'class': 'mt-net-node-sub' }, data.operator_name || '--')
+			E('div', { 'class': 'qm-link-topo' }, [
+				E('div', { 'class': 'qm-link-node' }, [
+					E('div', { 'class': 'qm-link-icon' }, [ svgIcon('sim') ]),
+					E('span', { 'class': 'qm-link-name' }, 'SIM 卡'),
+					E('span', { 'class': 'qm-link-sub' }, data.operator_name || '--')
 				]),
-				netFlowLink(),
-				E('div', { 'class': 'mt-net-node' }, [
-					E('div', { 'class': 'mt-net-node-icon tower' }, [ createCellularTowerSvg(44) ]),
-					E('span', { 'class': 'mt-net-node-title' }, '5G 基站 AAU'),
-					E('span', { 'class': 'mt-net-node-sub' }, data.sysmode_detail || '--')
+				E('div', { 'class': 'qm-link-wire' + (connected ? ' is-active' : '') }),
+				E('div', { 'class': 'qm-link-node' }, [
+					E('div', { 'class': 'qm-link-icon' + (connected ? ' is-ok' : '') }, [ svgIcon('tower') ]),
+					E('span', { 'class': 'qm-link-name' }, '服务基站'),
+					E('span', { 'class': 'qm-link-sub' }, data.band_display || data.band || '--')
 				]),
-				netFlowLink(),
-				E('div', { 'class': 'mt-net-node' }, [
-					E('div', { 'class': 'mt-net-node-icon' }, [ svgIcon('internet') ]),
-					E('span', { 'class': 'mt-net-node-title' }, '互联网'),
-					E('span', { 'class': 'mt-net-node-sub' }, (data.has_v4 && data.has_v6) ? 'IPv4 / IPv6 双栈' : (data.has_v4 ? 'IPv4' : (data.has_v6 ? 'IPv6' : '--')))
+				E('div', { 'class': 'qm-link-wire' + (connected ? ' is-active' : '') }),
+				E('div', { 'class': 'qm-link-node' }, [
+					E('div', { 'class': 'qm-link-icon' }, [ svgIcon('globe') ]),
+					E('span', { 'class': 'qm-link-name' }, '互联网'),
+					E('span', { 'class': 'qm-link-sub' }, stackText)
 				])
 			]),
-			E('div', { 'class': 'mt-net-info-grid' }, [
-				netInfoCell('sim', '运营商归属', 'net-val-isp', data.operator_name),
-				netInfoCell('band', '制式模式', 'net-val-rat', data.sysmode_detail),
-				netInfoCell('band', '射频频段', 'net-val-band', data.band_display || data.band),
-				netInfoCell('layers', '载波聚合', 'net-val-ca', caText),
-				netInfoCell('ip', data.netdev ? 'WWAN IPv4 地址 (' + data.netdev + ')' : 'WWAN IPv4 地址', 'net-val-ip', data.ipv4),
-				netInfoCell('ipv6', data.netdev ? 'WWAN IPv6 地址 (' + data.netdev + ')' : 'WWAN IPv6 地址', 'net-val-ipv6', data.ipv6)
+			E('div', { 'class': 'qm-net-facts' }, [
+				copyableFact('运营商', data.operator_name, 'net-val-isp'),
+				copyableFact('接入频段', data.band_display || data.band, 'net-val-band'),
+				copyableFact('载波聚合', caText || '--', 'net-val-ca'),
+				copyableFact('WWAN IPv4', data.ipv4, 'net-val-ip'),
+				data.ipv6 ? copyableFact('WWAN IPv6', data.ipv6, 'net-val-ipv6', true) : null
 			])
 		]);
 		statGrid.appendChild(cardNet);
 
-		// Card 3: 实时流量统计与微图（1s 轮询物理网卡内核计数）
-		var subRateText = this.subscriptionRate(data.qosInfo) || '--（模组未上报 AMBR）';
+		/* Card 3: 实时流量与吞吐 */
+		var subRateText = this.subscriptionRate(data.qosInfo);
 		var qosText = this.qosExplain(data.qosInfo).label;
-		var cardTraffic = E('div', { 'class': 'mt-card' }, [
-			E('div', { 'class': 'mt-card-head' }, [
-				E('div', { 'class': 'mt-card-title' }, [
-					svgIcon('activity'),
-					E('span', {}, '实时流量与签约限速')
-				]),
-				E('span', { 'class': 'mt-pill-tag', 'style': 'background:rgba(14,165,233,0.15);color:var(--mt5700-cyan);font-weight:800;' }, [
-					E('span', { 'class': 'mt-beacon-dot', 'style': 'background:var(--mt5700-cyan);' }),
-					E('span', {}, data.netdev ? ('物理接口 ' + data.netdev + ' · 1s 刷新') : '实时遥测')
-				])
+		var cardTraffic = E('section', { 'class': 'qm-ov-card' }, [
+			E('div', { 'class': 'qm-ov-card-head' }, [
+				E('div', { 'class': 'qm-ov-card-title' }, [ svgIcon('activity'), E('span', {}, '实时吞吐速率') ]),
+				E('span', { 'class': 'qm-ov-tag' }, data.netdev ? (data.netdev + ' · 1s') : '实时')
 			]),
-			E('div', { 'class': 'mt-traffic-rows' }, [
-				E('div', { 'class': 'mt-traffic-item' }, [
-					E('div', { 'class': 'mt-traffic-left' }, [
-						E('div', { 'class': 'mt-traffic-icon dl', 'style': 'background:rgba(14,165,233,0.15);color:var(--mt5700-cyan);font-weight:800;border-radius:12px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:16px;' }, '\u2193'),
+			E('div', { 'class': 'qm-rate-list' }, [
+				E('div', { 'class': 'qm-rate-row' }, [
+					E('div', { 'class': 'qm-rate-left' }, [
+						E('div', { 'class': 'qm-rate-badge is-dl' }, '\u2193'),
 						E('div', {}, [
-							E('div', { 'class': 'mt-traffic-lbl', 'style': 'font-size:11.5px;color:var(--mt5700-text-muted);font-weight:700;' }, '实时下行流速'),
-							E('div', { 'class': 'mt-traffic-rate', 'id': 'traffic-dl-rate', 'style': 'font-size:22px;font-weight:850;color:var(--mt5700-text);letter-spacing:-0.02em;' }, '--')
+							E('div', { 'class': 'qm-rate-label' }, '下行速率'),
+							E('div', { 'class': 'qm-rate-val', 'id': 'traffic-dl-rate' }, '--')
 						])
 					]),
-					E('div', { 'id': 'sparkline-dl', 'class': 'mt-spark-box' })
+					E('div', { 'id': 'sparkline-dl', 'class': 'qm-spark-box' })
 				]),
-				E('div', { 'class': 'mt-traffic-item' }, [
-					E('div', { 'class': 'mt-traffic-left' }, [
-						E('div', { 'class': 'mt-traffic-icon ul', 'style': 'background:rgba(16,185,129,0.15);color:var(--mt5700-green);font-weight:800;border-radius:12px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:16px;' }, '\u2191'),
+				E('div', { 'class': 'qm-rate-row' }, [
+					E('div', { 'class': 'qm-rate-left' }, [
+						E('div', { 'class': 'qm-rate-badge is-ul' }, '\u2191'),
 						E('div', {}, [
-							E('div', { 'class': 'mt-traffic-lbl', 'style': 'font-size:11.5px;color:var(--mt5700-text-muted);font-weight:700;' }, '实时上行流速'),
-							E('div', { 'class': 'mt-traffic-rate', 'id': 'traffic-ul-rate', 'style': 'font-size:22px;font-weight:850;color:var(--mt5700-text);letter-spacing:-0.02em;' }, '--')
+							E('div', { 'class': 'qm-rate-label' }, '上行速率'),
+							E('div', { 'class': 'qm-rate-val', 'id': 'traffic-ul-rate' }, '--')
 						])
 					]),
-					E('div', { 'id': 'sparkline-ul', 'class': 'mt-spark-box' })
+					E('div', { 'id': 'sparkline-ul', 'class': 'qm-spark-box' })
 				])
 			]),
-			E('div', { 'id': 'traffic-totals', 'style': 'display:flex;gap:14px;justify-content:space-between;font-size:11px;color:var(--mt5700-text-muted);font-weight:700;margin-top:8px;' }, [
+			(subRateText || qosText) ? E('div', { 'class': 'qm-ambr-strip' }, [
+				E('span', {}, subRateText ? '签约速率 (AMBR)' : 'QoS 等级'),
+				E('strong', { 'id': 'ambr-text' }, subRateText ? (qosText ? subRateText + ' · ' + qosText : subRateText) : qosText)
+			]) : null,
+			E('div', { 'id': 'traffic-totals', 'class': 'qm-rate-foot' }, [
 				E('span', {}, '累计接收 ' + (data.total_rx_bytes != null && isFinite(data.total_rx_bytes) ? controls.formatBytes(data.total_rx_bytes) : '--')),
 				E('span', {}, '累计发送 ' + (data.total_tx_bytes != null && isFinite(data.total_tx_bytes) ? controls.formatBytes(data.total_tx_bytes) : '--'))
-			]),
-			E('div', { 'style': 'display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:var(--mt5700-subtle-bg);border-radius:14px;margin-top:14px;border:1px solid var(--mt5700-border-subtle);' }, [
-				E('div', {}, [
-					E('div', { 'style': 'font-size:11px;color:var(--mt5700-text-muted);font-weight:700;' }, '运营商签约限速 (AMBR)'),
-					E('div', { 'id': 'ambr-text', 'style': 'font-size:13px;font-weight:800;color:var(--mt5700-accent);margin-top:2px;' }, subRateText)
-				]),
-				qosText ? E('span', { 'class': 'mt-pill-tag', 'style': 'background:rgba(139,92,246,0.15);color:var(--mt5700-accent);font-weight:800;' }, qosText) : null
 			])
 		]);
 		statGrid.appendChild(cardTraffic);
 
-		// 2. Middle Double-Column Core (mt-mid-grid)
-		var midGrid = E('div', { 'class': 'mt-mid-grid' });
+		/* 2. 中部双栏核心区 */
+		var midGrid = E('div', { 'class': 'qm-ov-grid-2' });
 		layout.appendChild(midGrid);
 
-		// Left Column: Tab 选项卡卡片（全部行取自后端真实字段，缺失显示 --）
-		var tabCard = E('div', { 'class': 'mt-card' });
-		var tabHeader = E('div', { 'class': 'mt-tab-header' });
+		/* 左栏：分段详情卡 */
+		var tabCard = E('section', { 'class': 'qm-ov-card' });
+		var tabHeader = E('div', { 'class': 'qm-seg-tabs' });
 		var tabPanes = {};
 		var tabDefs = [
 			{ id: 'tab-cell', title: '小区无线', rows: [
@@ -809,37 +740,38 @@ return view.extend({
 				['小区全局标识 (Cell ID)', data.cell_id, 'tabv-cellid']
 			] },
 			{ id: 'tab-hw', title: '模组硬件', rows: [
-				['模组型号 (Model)', data.model],
-				['厂商 (Manufacturer)', data.manufacturer],
-				['固件版本 (Revision)', data.revision],
-				['模组全球唯一序列号 (IMEI)', data.imei],
-				['芯片工作温度 (Chip Temp)', data.temperature ? data.temperature + ' °C' : ''],
-				['AT 通信控制端口', data.at_port]
+				['模组型号', data.model],
+				['硬件厂商', data.manufacturer],
+				['固件版本', data.revision],
+				['IMEI', data.imei],
+				['芯片温度', data.temperature ? data.temperature + ' °C' : ''],
+				['AT 控制端口', data.at_port]
 			] },
 			{ id: 'tab-sim', title: 'SIM 卡', rows: [
-				['SIM 卡状态 (Status)', data.sim],
-				['集成电路卡标识 (ICCID)', data.iccid],
-				['移动用户识别码 (IMSI)', data.imsi],
-				['本机号码 (MSISDN)', data.phone_number],
-				['移动国家/网络号 (MCC/MNC)', (data.mcc || data.mnc) ? (data.mcc || '--') + ' / ' + (data.mnc || '--') : ''],
-				['运营商服务名 (SPN)', data.operator_name]
+				['SIM 状态', data.sim],
+				['ICCID', data.iccid],
+				['IMSI', data.imsi],
+				['本机号码', data.phone_number],
+				['MCC / MNC', (data.mcc || data.mnc) ? (data.mcc || '--') + ' / ' + (data.mnc || '--') : ''],
+				['运营商', data.operator_name]
 			] },
 			{ id: 'tab-apn', title: 'APN 拨号', rows: [
-				['协议栈 (PDP Stack)', (data.has_v4 && data.has_v6) ? 'IPv4/IPv6 双栈' : (data.has_v4 ? 'IPv4' : (data.has_v6 ? 'IPv6' : ''))],
-				['活跃接入点 (Active APN)', data.active_apn],
-				['首选 DNS 服务器', (res.dns && res.dns.ipv4_dns1) ? String(res.dns.ipv4_dns1) : ((res.dns && res.dns.ipv6_dns1) ? String(res.dns.ipv6_dns1) : '')],
-				['备选 DNS 服务器', (res.dns && res.dns.ipv4_dns2) ? String(res.dns.ipv4_dns2) : ((res.dns && res.dns.ipv6_dns2) ? String(res.dns.ipv6_dns2) : '')],
-				['最大传输单元 (MTU)', data.mtu ? data.mtu + ' 字节' : ''],
+				['协议栈', stackText === '--' ? '' : stackText],
+				['活跃 APN', data.active_apn],
+				['首选 DNS', (res.dns && res.dns.ipv4_dns1) ? String(res.dns.ipv4_dns1) : ((res.dns && res.dns.ipv6_dns1) ? String(res.dns.ipv6_dns1) : '')],
+				['备选 DNS', (res.dns && res.dns.ipv4_dns2) ? String(res.dns.ipv4_dns2) : ((res.dns && res.dns.ipv6_dns2) ? String(res.dns.ipv6_dns2) : '')],
+				['MTU', data.mtu ? data.mtu + ' B' : ''],
 				['默认网关', data.gateway]
 			] }
 		];
 
 		tabDefs.forEach(function(t, idx) {
 			var btn = E('button', {
-				'class': 'mt-tab-btn' + (idx === 0 ? ' active' : ''),
+				'type': 'button',
+				'class': 'qm-seg-btn' + (idx === 0 ? ' active' : ''),
 				'click': function() {
 					for (var k in tabPanes) tabPanes[k].style.display = 'none';
-					tabHeader.querySelectorAll('.mt-tab-btn').forEach(function(b) { b.classList.remove('active'); });
+					tabHeader.querySelectorAll('.qm-seg-btn').forEach(function(b) { b.classList.remove('active'); });
 					tabPanes[t.id].style.display = 'block';
 					btn.classList.add('active');
 				}
@@ -848,19 +780,13 @@ return view.extend({
 
 			var paneRows = [];
 			t.rows.forEach(function(r) {
-				/* 只渲染后端真实提供的字段；缺失的行直接隐藏，绝不填假值。
-				   例外：带刷新 id 的行（PCI/ARFCN/频段等）在数据未就绪时以
-				   '…' 占位渲染，10s 轮询会原地填充，避免开页久了 identifier 过期。 */
 				var row = self.infoRow(r[0], r[1], r[2], !self._dataReady);
-				if (row)
-					paneRows.push(row);
+				if (row) paneRows.push(row);
 			});
 			if (!paneRows.length) {
-				paneRows.push(E('div', { 'style': 'padding:14px 0;font-size:12px;color:var(--mt5700-text-muted);text-align:center;' },
-					self._dataReady ? '后端暂未上报该分组数据' : '正在读取模组数据…'));
+				paneRows.push(E('div', { 'class': 'qm-empty' }, self._dataReady ? '暂无该分组上报数据' : '正在读取模组数据…'));
 			}
-
-			var pane = E('div', { 'id': t.id, 'class': 'mt-tab-pane', 'style': idx === 0 ? 'padding-top:14px;' : 'display:none;padding-top:14px;' }, paneRows);
+			var pane = E('div', { 'id': t.id, 'style': idx === 0 ? '' : 'display:none;' }, paneRows);
 			tabPanes[t.id] = pane;
 		});
 
@@ -868,46 +794,54 @@ return view.extend({
 		for (var k in tabPanes) tabCard.appendChild(tabPanes[k]);
 		midGrid.appendChild(tabCard);
 
-		// Right Column: 射频信号历史走势（仅真实采样） + 邻区表
-		var chartCard = E('div', { 'class': 'mt-card' }, [
-			E('div', { 'class': 'mt-card-head' }, [
-				E('div', { 'class': 'mt-card-title' }, [
-					svgIcon('activity'),
-					E('span', {}, '射频信号历史走势 (真实遥测采样)')
+		/* 右栏：射频走势图 + 邻区表 */
+		var chartTabs = E('div', { 'class': 'qm-chart-tabs' });
+		['rsrp', 'sinr', 'rsrq'].forEach(function(key) {
+			var def = CHART_DEFS[key];
+			var curVal = data[key] ? (' ' + data[key]) : '';
+			var pill = E('button', {
+				'type': 'button',
+				'class': 'qm-chart-pill' + (self.activeChartKey === key ? ' active' : ''),
+				'data-chart-key': key,
+				'click': function() {
+					self.activeChartKey = key;
+					chartTabs.querySelectorAll('.qm-chart-pill').forEach(function(b) {
+						b.classList.toggle('active', b.getAttribute('data-chart-key') === key);
+					});
+					drawSignalChart();
+				}
+			}, [
+				E('span', { 'class': 'qm-chart-dot', 'style': 'background:' + def.color + ';' }),
+				E('span', { 'id': 'chart-pill-' + key }, def.label + curVal)
+			]);
+			chartTabs.appendChild(pill);
+		});
+
+		var chartCard = E('section', { 'class': 'qm-ov-card' }, [
+			E('div', { 'class': 'qm-ov-card-head' }, [
+				E('div', { 'class': 'qm-ov-card-title' }, [ svgIcon('activity'), E('span', {}, '射频信号趋势') ]),
+				chartTabs
+			]),
+			E('div', { 'class': 'qm-chart-stage', 'id': 'sig-chart-box' }),
+			E('div', { 'class': 'qm-nb-divider' }, [
+				E('div', { 'class': 'qm-ov-card-head', 'style': 'margin-bottom:8px;' }, [
+					E('div', { 'class': 'qm-ov-card-title' }, [ svgIcon('list'), E('span', {}, '邻区信号') ])
 				]),
-				E('div', { 'style': 'display:flex;gap:6px;' }, [
-					E('span', { 'class': 'mt-pill-tag', 'style': 'background:rgba(56,189,248,0.15);color:#0ea5e9;font-weight:800;' }, 'RSRP'),
-					E('span', { 'class': 'mt-pill-tag', 'style': 'background:rgba(16,185,129,0.15);color:#10b981;font-weight:800;' }, 'SINR'),
-					E('span', { 'class': 'mt-pill-tag', 'style': 'background:rgba(192,132,252,0.15);color:#a855f7;font-weight:800;' }, 'RSRQ')
-				])
-			]),
-			E('div', { 'style': 'margin-top:12px;position:relative;' }, [
-				E('div', { 'class': 'mt-chart-wrap', 'id': 'sig-chart-box' })
-			]),
-			E('div', { 'class': 'mt-card-head', 'style': 'margin-top:16px;' }, [
-				E('div', { 'class': 'mt-card-title' }, [
-					svgIcon('band'),
-					E('span', {}, '邻区列表 (get_neighborcell 原样上报)')
-				])
-			]),
-			E('div', { 'id': 'neighbor-box', 'style': 'font-size:12px;color:var(--mt5700-text-muted);padding:6px 0;' },
-				'邻区扫描中…（重度 AT 操作，首屏后异步获取）')
+				E('div', { 'id': 'neighbor-box', 'style': 'font-size:12px;color:var(--qm-text-muted);' }, '正在扫描邻区…')
+			])
 		]);
 		midGrid.appendChild(chartCard);
 
-		// ---- 实时轮询绑定（LuCI poll：离开页面自动停止） ----
+		/* ---- 实时轮询绑定 ---- */
 		self._netdev = data.netdev || self._netdev || '';
 		self._caText = caText;
 		self._operator = data.operator_name || '';
-		/* 采样历史与计数基准跨重渲染保留（异步数据到达后原地重渲染，不清零） */
 		if (self.trafficDl == null) self.trafficDl = [];
 		if (self.trafficUl == null) self.trafficUl = [];
 		if (self.signalSamples == null) self.signalSamples = [];
 		if (!self._seeded && (hasRsrp || data.rsrq || data.sinr)) {
 			self._seeded = true;
-			self.signalSamples.push({
-				rsrp: data.rsrp, sinr: data.sinr, rsrq: data.rsrq
-			});
+			self.signalSamples.push({ rsrp: data.rsrp, sinr: data.sinr, rsrq: data.rsrq });
 		}
 		self._live = {
 			root: layout,
@@ -919,12 +853,10 @@ return view.extend({
 			chart: layout.querySelector ? layout.querySelector('#sig-chart-box') : null,
 			neighborBox: layout.querySelector ? layout.querySelector('#neighbor-box') : null
 		};
-		liveSparkline(self._live.sparkDl, self.trafficDl, '#0ea5e9', '流量采样中…');
-		liveSparkline(self._live.sparkUl, self.trafficUl, '#10b981', '流量采样中…');
+		liveSparkline(self._live.sparkDl, self.trafficDl, 'var(--qm-accent)', '等待采样…');
+		liveSparkline(self._live.sparkUl, self.trafficUl, 'var(--qm-ok)', '等待采样…');
 		drawSignalChart();
 
-		/* 小区标识刷新：10s 轮询同步更新 PCI/ARFCN/频段/TAC/CellID/制式，
-		   避免页面开久了小区重选后标识停留在旧值 */
 		function applyCellIdentity(c) {
 			var root = self._live && self._live.root;
 			if (!root || !c) return;
@@ -934,39 +866,31 @@ return view.extend({
 				if (el) el.textContent = String(v);
 			}
 			setT('sig-rat-tag', c.sysmode);
-			setT('net-val-rat', c.sysmode);
+			setT('qm-hero-rat', c.sysmode);
 			var bd = self.bandDisplay(c.sysmode, c.band);
 			if (controls.hasValue(bd)) {
 				setT('net-val-band', bd);
 				setT('tabv-band', bd);
+				setT('qm-hero-band', bd);
 			}
 			setT('tabv-pci', c.pci);
 			setT('tabv-arfcn', c.arfcn);
 			setT('tabv-tac', c.tac);
 			setT('tabv-cellid', c.cell_id);
-			var descEl = root.querySelector('#qm-hero-desc-text');
-			if (descEl) {
-				var parts = [c.sysmode, bd, self._caText].filter(controls.hasValue);
-				if (parts.length) descEl.textContent = parts.join(' · ');
-			}
 		}
 
 		if (!self.pollRegistered) {
 			self.pollRegistered = true;
 
-			/* 每 1s：读取物理网卡内核计数（network.device statistics） */
 			poll.add(function() {
 				var live = self._live;
-				if (!live || !live.root || !live.root.isConnected || !self._netdev)
-					return;
+				if (!live || !live.root || !live.root.isConnected || !self._netdev) return;
 				controls.getDeviceStatus(self._netdev).then(function(st) {
-					live = self._live; /* 重渲染后 _live 已指向新 DOM，重新取 */
-					if (!live || !live.root || !live.root.isConnected)
-						return;
+					live = self._live;
+					if (!live || !live.root || !live.root.isConnected) return;
 					var s = (st && st.statistics) || {};
 					var rx = Number(s.rx_bytes), tx = Number(s.tx_bytes);
-					if (!isFinite(rx) || !isFinite(tx))
-						return;
+					if (!isFinite(rx) || !isFinite(tx)) return;
 					var now = Date.now();
 					var prev = self.lastCounters;
 					if (prev && now > prev.t) {
@@ -975,36 +899,32 @@ return view.extend({
 						var ulBps = Math.max(0, (tx - prev.tx) / dt);
 						if (live.dlRate) live.dlRate.textContent = self.rateText(dlBps);
 						if (live.ulRate) live.ulRate.textContent = self.rateText(ulBps);
-						self.trafficDl.push(dlBps / 1024); /* KB/s 采样，仅用于趋势形状 */
+						self.trafficDl.push(dlBps / 1024);
 						self.trafficUl.push(ulBps / 1024);
 						if (self.trafficDl.length > 20) self.trafficDl.shift();
 						if (self.trafficUl.length > 20) self.trafficUl.shift();
-						liveSparkline(live.sparkDl, self.trafficDl, '#0ea5e9', '流量采样中…');
-						liveSparkline(live.sparkUl, self.trafficUl, '#10b981', '流量采样中…');
+						liveSparkline(live.sparkDl, self.trafficDl, 'var(--qm-accent)', '等待采样…');
+						liveSparkline(live.sparkUl, self.trafficUl, 'var(--qm-ok)', '等待采样…');
 						if (live.totals && live.totals.children.length >= 2) {
 							live.totals.children[0].textContent = '累计接收 ' + controls.formatBytes(rx);
 							live.totals.children[1].textContent = '累计发送 ' + controls.formatBytes(tx);
 						}
 					}
 					self.lastCounters = { t: now, rx: rx, tx: tx };
-				}).catch(function() { /* 读不到计数时保持上次读数，不虚构 */ });
+				}).catch(function() {});
 			}.bind(this), 1);
 
-			/* 每 10s：采样 cell_info（rpcd 侧 10s 缓存，不击穿 AT 串口） */
 			poll.add(function() {
 				var live = self._live;
-				if (!live || !live.root || !live.root.isConnected || !self.section)
-					return;
+				if (!live || !live.root || !live.root.isConnected || !self.section) return;
 				controls.getCellInfo(self.section).then(function(cell) {
-					live = self._live; /* 重渲染后重新取 */
-					if (!live || !live.root || !live.root.isConnected)
-						return;
+					live = self._live;
+					if (!live || !live.root || !live.root.isConnected) return;
 					var find = controls.findEntry;
 					var rsrp = find(cell || [], 'RSRP') || find(cell || [], 'rsrp');
 					var sinr = find(cell || [], 'SINR') || find(cell || [], 'sinr');
 					var rsrq = find(cell || [], 'RSRQ') || find(cell || [], 'rsrq');
-					if (!controls.hasValue(rsrp) && !controls.hasValue(sinr) && !controls.hasValue(rsrq))
-						return;
+					if (!controls.hasValue(rsrp) && !controls.hasValue(sinr) && !controls.hasValue(rsrq)) return;
 					self.signalSamples.push({
 						rsrp: controls.hasValue(rsrp) ? String(rsrp).trim() : '',
 						sinr: controls.hasValue(sinr) ? String(sinr).trim() : '',
@@ -1012,18 +932,21 @@ return view.extend({
 					});
 					if (self.signalSamples.length > 30) self.signalSamples.shift();
 					drawSignalChart();
-					/* 同步刷新信号卡大数字与子指标 */
+
 					var disp = live.root.querySelector('#sig-rsrp-display');
-					var subRsrp = live.root.querySelector('#sig-sub-rsrp');
 					var subRsrq = live.root.querySelector('#sig-sub-rsrq');
 					var subSinr = live.root.querySelector('#sig-sub-sinr');
-					if (disp && controls.hasValue(rsrp)) {
-						disp.textContent = String(rsrp).trim();
-					}
-					if (subRsrp && controls.hasValue(rsrp)) subRsrp.textContent = String(rsrp).trim() + ' dBm';
+					if (disp && controls.hasValue(rsrp)) disp.textContent = String(rsrp).trim();
 					if (subRsrq && controls.hasValue(rsrq)) subRsrq.textContent = String(rsrq).trim() + ' dB';
 					if (subSinr && controls.hasValue(sinr)) subSinr.textContent = String(sinr).trim() + ' dB';
-					/* 小区标识同步刷新（PCI/TAC/ARFCN/频段/制式） */
+
+					var pRsrp = live.root.querySelector('#chart-pill-rsrp');
+					var pSinr = live.root.querySelector('#chart-pill-sinr');
+					var pRsrq = live.root.querySelector('#chart-pill-rsrq');
+					if (pRsrp && controls.hasValue(rsrp)) pRsrp.textContent = 'RSRP ' + String(rsrp).trim();
+					if (pSinr && controls.hasValue(sinr)) pSinr.textContent = 'SINR ' + String(sinr).trim();
+					if (pRsrq && controls.hasValue(rsrq)) pRsrq.textContent = 'RSRQ ' + String(rsrq).trim();
+
 					applyCellIdentity({
 						sysmode: String(find(cell || [], 'network_mode') || find(cell || [], 'Network Mode') || '').trim(),
 						band: String(find(cell || [], 'Band') || find(cell || [], 'band') || '').trim(),
@@ -1032,12 +955,10 @@ return view.extend({
 						tac: String(find(cell || [], 'TAC') || '').trim(),
 						cell_id: String(find(cell || [], 'Cell ID') || find(cell || [], 'cell_id') || '').trim()
 					});
-				}).catch(function() { /* 采样失败保留既有曲线 */ });
+				}).catch(function() {});
 			}.bind(this), 10);
 		}
 
-		/* 邻区扫描：整个页面生命周期只扫一次（重度 AT 操作），结果缓存，
-		   原地重渲染后直接用缓存重建表格 */
 		if (self._neighborData) {
 			buildNeighborTableInto(self._live.neighborBox, self._neighborData);
 		} else if (!self._neighborStarted) {
@@ -1051,22 +972,18 @@ return view.extend({
 				}).catch(function() {
 					var live = self._live;
 					if (live && live.root && live.root.isConnected && live.neighborBox)
-						live.neighborBox.textContent = '邻区扫描失败（后端未响应），可刷新重试';
+						live.neighborBox.textContent = '邻区扫描失败，可刷新重试';
 				});
-			}.bind(this), 1500);
+			}.bind(this), 1200);
 		}
 
-		/* 异步数据采集：首屏骨架已画完，这里才开始 collectData；
-		   完成后原地重渲染填充真实数据（轮询/邻区引用自动切到新 DOM） */
 		if (!self._collectStarted) {
 			self._collectStarted = true;
 			if (self.section) {
 				self.collectData(self.section).then(function(full) {
-					if (!full || !full.cell)
-						return;
+					if (!full || !full.cell) return;
 					var live = self._live;
-					if (!live || !live.root || !live.root.isConnected)
-						return;
+					if (!live || !live.root || !live.root.isConnected) return;
 					var fresh = self.render(full);
 					if (live.root.parentNode)
 						live.root.parentNode.replaceChild(fresh, live.root);

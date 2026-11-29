@@ -83,42 +83,35 @@ return view.extend({
 
 	styleNode: function() {
 		return controls.injectStyleOnce('qm-system-style', [
-			'.qm-app{--qm-glass-bg:var(--qm-glass);--qm-glass-border:var(--qm-glass-border);--qm-glass-shadow:var(--qm-shadow);--qm-primary:var(--qm-accent);--qm-success:var(--qm-ok);--qm-warning:var(--qm-warn)}',
-			'.mt-system{position:relative;max-width:1220px;margin:0 auto;color:var(--qm-text);padding-bottom:36px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}',
-			'.mt-sys-bg-glow1{position:absolute;top:-60px;left:6%;width:450px;height:450px;background:var(--qm-glow-a);border-radius:50%;filter:blur(60px);pointer-events:none;z-index:0}',
-			'.mt-sys-bg-glow2{position:absolute;top:380px;right:4%;width:420px;height:420px;background:var(--qm-glow-b);border-radius:50%;filter:blur(60px);pointer-events:none;z-index:0}',
-			'.mt-system-card{position:relative;z-index:1;background:var(--qm-glass-bg);backdrop-filter:var(--qm-glass-blur);-webkit-backdrop-filter:var(--qm-glass-blur);border:1px solid var(--qm-glass-border);border-radius:var(--qm-radius);box-shadow:var(--qm-shadow);padding:24px;transition:transform .24s cubic-bezier(.16,1,.3,1),box-shadow .24s ease}',
-			'.mt-system-card:hover{transform:translateY(-2px);box-shadow:0 16px 38px -4px rgba(22,34,64,0.08), inset 0 1px 1.5px rgba(255,255,255,0.95)}',
+			'.mt-system{position:relative;max-width:var(--qm-maxw,1360px);margin:0 auto;color:var(--qm-text);padding-bottom:32px;font-family:var(--qm-font-sans)}',
+			'.mt-system-card{position:relative;background:var(--qm-surface);border:1px solid var(--qm-border);border-radius:var(--qm-radius);box-shadow:var(--qm-shadow);padding:18px 20px}',
 			'.mt-system-card.wide{grid-column:1/-1}',
-			'.mt-system-hero{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:26px 32px;margin-bottom:18px;background:linear-gradient(135deg,rgba(0,114,245,0.9) 0%,rgba(9,88,217,0.85) 50%,rgba(16,185,129,0.8) 100%);border-radius:var(--qm-radius);border:1px solid var(--qm-glass-border);color:#fff;box-shadow:0 14px 34px -8px rgba(0,114,245,0.32), inset 0 1px 2px rgba(255,255,255,0.45);position:relative;overflow:hidden}',
-			'.mt-system-hero::before{content:"";position:absolute;top:-50%;right:-10%;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,0.22) 0%,transparent 70%);pointer-events:none}',
-			'.mt-system-kicker{font-size:11px;color:rgba(255,255,255,0.95);font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}',
-			'.mt-system-title{margin:0 0 6px;font-size:25px;font-weight:800;letter-spacing:-.02em;color:#fff}',
-			'.mt-system-sub{font-size:12.5px;color:rgba(255,255,255,0.88);line-height:1.5}',
-			'.mt-system-temp-box{display:flex;align-items:center;gap:12px;padding:10px 20px;border-radius:999px;background:rgba(255,255,255,0.2);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.35);box-shadow:0 4px 14px rgba(0,0,0,0.08);color:#fff}',
-			'.mt-system-temp-val{font-size:24px;font-weight:850;color:#fff;letter-spacing:-.02em;font-variant-numeric:tabular-nums}',
-			'.mt-system-temp-desc{font-size:11px;font-weight:600;color:rgba(255,255,255,0.88)}',
-			'.mt-sys-topo-card{padding:22px 26px;margin-bottom:18px}',
-			'.qm-system-info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-bottom:18px}',
-			'.mt-card-title{font-size:15px;font-weight:800;color:var(--qm-text);display:flex;align-items:center;gap:8px;margin-bottom:16px}',
-			'.mt-system-row{display:flex;justify-content:space-between;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--qm-border-soft);font-size:12.5px}',
+			'.mt-system-hero{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 22px;margin-bottom:16px;background:var(--qm-surface);border-radius:var(--qm-radius);border:1px solid var(--qm-border);color:var(--qm-text);box-shadow:var(--qm-shadow)}',
+			'.mt-system-kicker{font-size:11px;color:var(--qm-accent);font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}',
+			'.mt-system-title{margin:0 0 4px;font-size:19px;font-weight:700;letter-spacing:-.02em;color:var(--qm-text)}',
+			'.mt-system-sub{font-size:12.5px;color:var(--qm-text-muted);line-height:1.5}',
+			'.mt-system-temp-box{display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:var(--qm-radius-sm);background:var(--qm-surface-2);border:1px solid var(--qm-border);color:var(--qm-text)}',
+			'.mt-system-temp-val{font-size:20px;font-weight:750;color:var(--qm-text);font-family:var(--qm-font-mono);font-variant-numeric:tabular-nums}',
+			'.mt-system-temp-desc{font-size:11px;font-weight:550;color:var(--qm-text-muted)}',
+			'.mt-sys-topo-card{padding:18px 20px;margin-bottom:16px}',
+			'.qm-system-info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-bottom:16px}',
+			'.mt-card-title{font-size:14px;font-weight:650;color:var(--qm-text);display:flex;align-items:center;gap:8px;margin-bottom:12px}',
+			'.mt-system-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-bottom:1px solid var(--qm-border-soft);font-size:12.5px}',
 			'.mt-system-row:last-child{border-bottom:0}',
-			'.mt-system-row span{color:var(--qm-text-muted);font-weight:600}',
-			'.mt-system-row strong{color:var(--qm-text);font-weight:750;text-align:right;word-break:break-word;font-variant-numeric:tabular-nums}',
-			'.mt-sys-actions-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 18px}',
-			'.mt-sys-btn{display:inline-flex;align-items:center;gap:8px;padding:9px 20px;border-radius:14px;font-size:12.5px;font-weight:750;cursor:pointer;transition:all .2s cubic-bezier(.16,1,.3,1);border:1px solid var(--qm-glass-inner-border);backdrop-filter:blur(8px)}',
-			'.mt-sys-btn-primary{background:linear-gradient(135deg,#0072f5 0%,#0050b3 100%)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 4px 14px rgba(0,114,245,0.25)!important}',
-			'.mt-sys-btn-primary:hover{transform:translateY(-1.5px)!important;box-shadow:0 6px 20px rgba(0,114,245,0.38)!important}',
+			'.mt-system-row span{color:var(--qm-text-muted);font-weight:500}',
+			'.mt-system-row strong{color:var(--qm-text);font-weight:650;text-align:right;word-break:break-word;font-family:var(--qm-font-mono);font-variant-numeric:tabular-nums}',
+			'.mt-sys-actions-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 16px}',
+			'.mt-sys-btn{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:6px 14px;border-radius:var(--qm-radius-xs);font-size:12.5px;font-weight:600;cursor:pointer;border:1px solid var(--qm-border);background:var(--qm-surface);color:var(--qm-text)}',
+			'.mt-sys-btn-primary{background:var(--qm-accent)!important;color:#fff!important;border-color:var(--qm-accent)!important}',
 			'.mt-sys-btn-danger{background:var(--qm-danger-soft)!important;color:var(--qm-danger)!important;border-color:var(--qm-danger-border)!important}',
-			'.mt-sys-btn-danger:hover{background:var(--qm-danger-soft)!important;transform:translateY(-1px);box-shadow:0 4px 12px rgba(239,68,68,0.2)}',
-			'.mt-sys-btn-secondary{background:var(--qm-glass-inner)!important;color:var(--qm-text)!important;border-color:var(--qm-glass-inner-border)!important}',
-			'.mt-sys-btn-secondary:hover{background:#fff!important;color:var(--qm-accent)!important;transform:translateY(-1px);box-shadow:0 4px 12px rgba(22,34,64,0.06)}',
-			'.mt-system-maintenance{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:18px}',
-			'.mt-system-maint-tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}',
-			'.mt-system-details{margin-bottom:18px;overflow:hidden}',
-			'.mt-system-details summary{list-style:none;cursor:pointer;padding:16px 22px;font-size:14px;font-weight:750;color:var(--qm-text);display:flex;align-items:center;justify-content:space-between}',
+			'.mt-sys-btn-secondary{background:var(--qm-surface)!important;color:var(--qm-text)!important;border-color:var(--qm-border)!important}',
+			'.mt-sys-btn-secondary:hover{background:var(--qm-surface-2)!important;border-color:var(--qm-border-strong)!important}',
+			'.mt-system-maintenance{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:16px}',
+			'.mt-system-maint-tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}',
+			'.mt-system-details{margin-bottom:16px;overflow:hidden}',
+			'.mt-system-details summary{list-style:none;cursor:pointer;padding:14px 18px;font-size:14px;font-weight:650;color:var(--qm-text);display:flex;align-items:center;justify-content:space-between}',
 			'.mt-system-details summary::-webkit-details-marker{display:none}',
-			'.mt-system-raw{background:rgba(15,23,42,0.96);padding:18px 22px;border-radius:16px;color:#38bdf8;font:12px/1.65 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;max-height:360px;overflow:auto;box-shadow:0 12px 30px rgba(0,0,0,0.25), inset 0 1px 1px rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.1)}',
+			'.mt-system-raw{background:var(--qm-terminal-bg)!important;padding:14px 16px;border-radius:var(--qm-radius-sm);color:#e2e8f0!important;font:12px/1.65 var(--qm-font-mono);white-space:pre-wrap;max-height:360px;overflow:auto;border:1px solid var(--qm-terminal-border)!important}',
 			'.mt-system-thermal-form{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;max-height:46vh;overflow:auto;padding-right:6px}',
 			'@media(max-width:980px){.mt-system-grid{grid-template-columns:1fr}.mt-system-card.wide{grid-column:auto}}',
 			'@media(max-width:680px){.mt-system-hero{flex-direction:column;align-items:flex-start}.mt-system-maintenance{flex-direction:column;align-items:flex-start}.mt-system-maint-tools{width:100%;justify-content:flex-start}.mt-system-thermal-form{grid-template-columns:1fr}}'
@@ -399,15 +392,6 @@ return view.extend({
 				]) : null
 			]),
 
-			/* 动态 SVG 芯片与 SIM 卡槽物理链路拓扑 */
-			E('section', { 'class': 'mt-system-card mt-sys-topo-card' }, [
-				E('div', { 'class': 'mt-card-title' }, [
-					svgNode('<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0072f5" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg>'),
-					_('模组与 SIM 卡连接')
-				]),
-				this.renderChipTopo(currentSlot, caps.supportSwitch, simStatusRaw)
-			]),
-
 			/* 三张摘要卡片独占网格，始终铺满当前行。 */
 			E('div', { 'class': 'qm-system-info-grid' }, [
 				E('section', { 'class': 'mt-system-card' }, [
@@ -424,7 +408,7 @@ return view.extend({
 				E('section', { 'class': 'mt-system-card' }, [
 					E('div', { 'class': 'mt-card-title' }, [
 						svgNode('<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0072f5" stroke-width="2.2" stroke-linecap="round"><path d="M6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><rect x="8" y="10" width="8" height="8" rx="1"/></svg>'),
-						_('SIM 与订阅')
+						_('SIM 卡信息')
 					]),
 					this.row(_('手机号码'), simNumber),
 					this.row('ICCID', iccid),

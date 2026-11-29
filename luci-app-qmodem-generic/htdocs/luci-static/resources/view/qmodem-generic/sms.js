@@ -48,16 +48,24 @@ function formatTime(value) {
 		return '';
 	if (/^\d{10,13}$/.test(text)) {
 		var date = new Date(Number(text) * (text.length <= 10 ? 1000 : 1));
-		if (!isNaN(date.getTime())) return '%s-%s-%s %s:%s'.format(date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0'), String(date.getHours()).padStart(2, '0'), String(date.getMinutes()).padStart(2, '0'));
+		if (!isNaN(date.getTime()))
+			return '%s-%s-%s %s:%s:%s'.format(
+				date.getFullYear(),
+				String(date.getMonth() + 1).padStart(2, '0'),
+				String(date.getDate()).padStart(2, '0'),
+				String(date.getHours()).padStart(2, '0'),
+				String(date.getMinutes()).padStart(2, '0'),
+				String(date.getSeconds()).padStart(2, '0')
+			);
 	}
 
-	var m = text.match(/^(\d{2})\/(\d{2})\/(\d{2})\s*,?\s*(\d{2}):(\d{2})/);
+	var m = text.match(/^(\d{2})\/(\d{2})\/(\d{2})\s*,?\s*(\d{2}):(\d{2})(?::(\d{2}))?/);
 	if (m)
-		return '20%s-%s-%s %s:%s'.format(m[1], m[2], m[3], m[4], m[5]);
+		return '20%s-%s-%s %s:%s:%s'.format(m[1], m[2], m[3], m[4], m[5], m[6] || '00');
 
-	m = text.match(/^(\d{4})[-/](\d{2})[-/](\d{2})[\sT,]+(\d{2}):(\d{2})/);
+	m = text.match(/^(\d{4})[-/](\d{2})[-/](\d{2})[\sT,]+(\d{2}):(\d{2})(?::(\d{2}))?/);
 	if (m)
-		return '%s-%s-%s %s:%s'.format(m[1], m[2], m[3], m[4], m[5]);
+		return '%s-%s-%s %s:%s:%s'.format(m[1], m[2], m[3], m[4], m[5], m[6] || '00');
 
 	return text.replace(/[+-]\d{2}$/, '').trim();
 }
@@ -124,15 +132,6 @@ function svgNode(xmlString) {
 	return wrap.firstElementChild;
 }
 
-function smsAvatar(isSent, sizeClass) {
-	var img = E('img', {
-		'class': 'mt5700-sms-avatar ' + (sizeClass || 'mt5700-sms-avatar-md'),
-		'src': isSent ? '/luci-static/resources/qmodem-generic/avatar-sent.png' : '/luci-static/resources/qmodem-generic/avatar-recv.png',
-		'alt': isSent ? '我' : '对方'
-	});
-	return img;
-}
-
 return view.extend({
 	POLL_INTERVAL: 10000,
 	smsSelected: '',
@@ -152,7 +151,14 @@ return view.extend({
 		try {
 			var list = this.sentHistory();
 			var now = new Date();
-			var time = '%s-%s-%s %s:%s'.format(now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0'), String(now.getHours()).padStart(2, '0'), String(now.getMinutes()).padStart(2, '0'));
+			var time = '%s-%s-%s %s:%s:%s'.format(
+				now.getFullYear(),
+				String(now.getMonth() + 1).padStart(2, '0'),
+				String(now.getDate()).padStart(2, '0'),
+				String(now.getHours()).padStart(2, '0'),
+				String(now.getMinutes()).padStart(2, '0'),
+				String(now.getSeconds()).padStart(2, '0')
+			);
 			list.push({ number: number, text: content, date: time, direction: 'out', source: 'browser', indexes: [], order: now.getTime() });
 			window.localStorage.setItem('modem.sms.sent', JSON.stringify(list));
 		} catch (e) {}
@@ -408,11 +414,10 @@ return view.extend({
 			shell.classList.remove('is-mobile-chat');
 		});
 
-		var headAvatar = smsAvatar(false, 'mt5700-sms-avatar-md');
 		var chatTitle = E('h2', {}, selected || '请选择会话');
 		var chatChannel = E('span', { 'class': 'mt5700-sms-channel' }, [
 			E('span', { 'class': 'mt5700-sms-dot online' }),
-			E('span', {}, database ? '数据库会话就绪' : '5G 蜂窝短信通道就绪')
+			E('span', {}, database ? '数据库同步模式' : '模组直连模式')
 		]);
 
 		var refreshBtn = E('button', {
@@ -445,7 +450,6 @@ return view.extend({
 
 		var chatHead = E('div', { 'class': 'mt5700-sms-chat-head' }, [
 			backBtn,
-			headAvatar,
 			E('div', { 'class': 'mt5700-sms-chat-copy' }, [ chatTitle, chatChannel ]),
 			E('div', { 'class': 'mt5700-sms-chat-actions' }, [ refreshBtn, settingsBtn ])
 		]);
@@ -523,14 +527,13 @@ return view.extend({
 					'type': 'button',
 					'class': 'mt5700-sms-conv' + (isAct ? ' active' : '')
 				}, [
-					smsAvatar(false, 'mt5700-sms-avatar-md'),
 					E('div', { 'class': 'mt5700-sms-conv-copy' }, [
 						E('div', { 'class': 'mt5700-sms-conv-name' }, g.number),
 						E('div', { 'class': 'mt5700-sms-conv-preview' }, lastMsg.text || '(空短信)')
 					]),
 					E('div', { 'style': 'display:flex;flex-direction:column;align-items:flex-end;gap:4px;' }, [
 						E('time', { 'class': 'mt5700-sms-conv-time' }, (lastMsg.date || '').substring(5)),
-						unreadCount > 0 ? E('span', { 'style': 'background:#ef4444;color:#fff;border-radius:10px;padding:1px 6px;font-size:10px;font-weight:700;' }, String(unreadCount)) : null
+						unreadCount > 0 ? E('span', { 'style': 'background:var(--qm-danger);color:#fff;border-radius:999px;padding:1px 6px;font-size:10px;font-weight:700;' }, String(unreadCount)) : null
 					])
 				]);
 
@@ -602,13 +605,7 @@ return view.extend({
 					])
 				]);
 
-				if (isSent) {
-					row.appendChild(bubble);
-					row.appendChild(smsAvatar(true, 'mt5700-sms-avatar-sm'));
-				} else {
-					row.appendChild(smsAvatar(false, 'mt5700-sms-avatar-sm'));
-					row.appendChild(bubble);
-				}
+				row.appendChild(bubble);
 				msgsBox.appendChild(row);
 			});
 
@@ -720,9 +717,10 @@ return view.extend({
 		 * 超出的部分由消息区自己滚。
 		 */
 		var fitHeight = function() {
-			var top = layout.getBoundingClientRect().top + window.pageYOffset;
+			if (!layout || typeof layout.getBoundingClientRect !== 'function') return;
+			var top = layout.getBoundingClientRect().top + (window.pageYOffset || 0);
 			/* 8px 底部留白，避免卡片贴着屏幕边缘 */
-			var avail = window.innerHeight - top - 8;
+			var avail = (window.innerHeight || 720) - top - 8;
 			if (avail < 320) {
 				avail = 320;      /* 极端矮屏：宁可整页滚，也不要把会话区压成一条缝 */
 			}
@@ -736,10 +734,12 @@ return view.extend({
 		 * 多量只会更准，不会累积误差）。
 		 */
 		var scheduleFit = function() {
-			window.requestAnimationFrame(function() {
-				fitHeight();
-				window.requestAnimationFrame(fitHeight);
-			});
+			if (typeof window.requestAnimationFrame === 'function') {
+				window.requestAnimationFrame(function() {
+					fitHeight();
+					window.requestAnimationFrame(fitHeight);
+				});
+			}
 			window.setTimeout(fitHeight, 400);
 			window.setTimeout(fitHeight, 1500);
 		};

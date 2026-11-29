@@ -78,7 +78,7 @@ function shown(value) {
 }
 
 function isNode(v) {
-	return v && typeof v === 'object' && (v instanceof HTMLElement || v.nodeType === 1);
+	return !!(v && typeof v === 'object' && (v.nodeType === 1 || (typeof HTMLElement !== 'undefined' && v instanceof HTMLElement)));
 }
 
 function disabledSet(raw) {
@@ -229,20 +229,36 @@ function scsText(value) {
 }
 
 var BAND_CLASS_LABEL = {
-	GW: _('2G / 3G（GSM / WCDMA）'),
+	GW: _('2G / 3G (GSM / WCDMA)'),
 	UMTS: _('3G UMTS'),
-	LTE: _('4G 长期演进（LTE）'),
-	Lte: _('4G 长期演进（LTE）'),
-	NR: _('5G 新空口（NR）'),
-	NR_NSA: _('5G NR（NSA 非独立组网）'),
-	NRNSA: _('5G NR（NSA 非独立组网）'),
-	NR_SA: _('5G NR（SA 独立组网）'),
-	NRSA: _('5G NR（SA 独立组网）')
+	LTE: _('4G LTE'),
+	Lte: _('4G LTE'),
+	NR: _('5G NR'),
+	NR_NSA: _('5G NSA'),
+	NRNSA: _('5G NSA'),
+	NR_SA: _('5G SA'),
+	NRSA: _('5G SA')
 };
 
 var BAND_CLASS_ORDER = [ 'GW', 'UMTS', 'LTE', 'Lte', 'NR', 'NR_NSA', 'NRNSA', 'NR_SA', 'NRSA' ];
 
 function bandClassLabel(k) { return BAND_CLASS_LABEL[k] || k; }
+
+function formatBandWithPrefix(band, ratOrClass) {
+	if (!controls.hasValue(band)) return '';
+	var raw = String(band).trim();
+	var ctx = String(ratOrClass || '').toUpperCase();
+	var isNr = ctx.indexOf('NR') !== -1 || ctx.indexOf('5G') !== -1;
+	var isLte = ctx.indexOf('LTE') !== -1 || ctx.indexOf('4G') !== -1 ||
+		ctx.indexOf('UMTS') !== -1 || ctx.indexOf('GW') !== -1 || ctx.indexOf('3G') !== -1;
+	if (/^[nN][0-9]+$/.test(raw)) return 'n' + raw.slice(1);
+	if (/^[bB][0-9]+$/.test(raw)) return 'B' + raw.slice(1);
+	if (/^[0-9]+$/.test(raw)) {
+		if (isNr) return 'n' + raw;
+		if (isLte) return 'B' + raw;
+	}
+	return raw;
+}
 
 function bandSortKey(id) {
 	var n = parseInt(String(id).replace(/[^0-9].*$/, ''), 10);
@@ -260,8 +276,8 @@ function sortBands(items) {
 }
 
 var MODE_LABEL = {
-	auto: _('自动'), ecm: _('以太网控制模型（ECM）'), ncm: _('网络控制模型（NCM）'), rndis: _('远程网络驱动接口规范（RNDIS）'),
-	mbim: _('移动宽带接口模型（MBIM）'), qmi: _('高通调制解调器接口（QMI）'), gobinet: _('高通 Gobi 网络协议（GobiNet）'), ppp: _('点对点协议（PPP）')
+	auto: _('自动'), ecm: 'ECM', ncm: 'NCM', rndis: 'RNDIS',
+	mbim: 'MBIM', qmi: 'QMI', gobinet: 'GobiNet', ppp: 'PPP'
 };
 
 function modeLabel(key) {
@@ -325,56 +341,70 @@ return view.extend({
 
 	styleNode: function() {
 		return controls.injectStyleOnce('qm-network-style', [
-			'.qm-app{--qm-glass-bg:var(--qm-glass);--qm-glass-border:var(--qm-glass-border);--qm-glass-shadow:var(--qm-shadow);--qm-primary:var(--qm-accent);--qm-success:var(--qm-ok);--qm-warning:var(--qm-warn)}',
-			'.mt-net{position:relative;max-width:1220px;margin:0 auto;color:var(--qm-text);padding-bottom:36px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}',
-			'.mt-net-bg-glow1{position:absolute;top:-60px;left:6%;width:450px;height:450px;background:var(--qm-glow-a);border-radius:50%;filter:blur(60px);pointer-events:none;z-index:0}',
-			'.mt-net-bg-glow2{position:absolute;top:380px;right:4%;width:420px;height:420px;background:var(--qm-glow-b);border-radius:50%;filter:blur(60px);pointer-events:none;z-index:0}',
-			'.mt-net-card{position:relative;z-index:1;background:var(--qm-glass-bg);backdrop-filter:var(--qm-glass-blur);-webkit-backdrop-filter:var(--qm-glass-blur);border:1px solid var(--qm-glass-border);border-radius:var(--qm-radius);box-shadow:var(--qm-shadow);padding:24px;transition:transform .24s cubic-bezier(.16,1,.3,1),box-shadow .24s ease}',
-			'.mt-net-card:hover{transform:translateY(-2px);box-shadow:0 16px 38px -4px rgba(22,34,64,0.08), inset 0 1px 1.5px rgba(255,255,255,0.95)}',
-			'.mt-net-hero{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:26px 32px;margin-bottom:18px;background:linear-gradient(135deg,rgba(0,114,245,0.9) 0%,rgba(9,88,217,0.85) 50%,rgba(16,185,129,0.8) 100%);border-radius:var(--qm-radius);border:1px solid var(--qm-glass-border);color:#fff;box-shadow:0 14px 34px -8px rgba(0,114,245,0.32), inset 0 1px 2px rgba(255,255,255,0.45);position:relative;overflow:hidden}',
-			'.mt-net-hero::before{content:"";position:absolute;top:-50%;right:-10%;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,0.22) 0%,transparent 70%);pointer-events:none}',
-			'.mt-net-kicker{font-size:11px;color:rgba(255,255,255,0.95);font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}',
-			'.mt-net-title{margin:0 0 6px;font-size:25px;font-weight:800;letter-spacing:-.02em;color:#fff;display:flex;align-items:center;gap:12px}',
-			'.mt-net-sub{font-size:12.5px;color:rgba(255,255,255,0.88);line-height:1.5}',
-			'.mt-op-logo{width:32px;height:32px;border-radius:8px;flex-shrink:0;object-fit:contain;background:rgba(255,255,255,0.9);padding:2px;box-shadow:0 2px 8px rgba(0,0,0,0.1)}',
-			'.mt-net-badge{display:inline-flex;align-items:center;gap:8px;padding:8px 18px;border-radius:999px;font-size:12.5px;font-weight:800;white-space:nowrap;background:rgba(16,185,129,0.3);color:#fff;border:1px solid rgba(16,185,129,0.5);backdrop-filter:blur(16px)}',
-			'.mt-net-badge:before{content:"";width:8px;height:8px;border-radius:50%;background:#10b981;box-shadow:0 0 10px #10b981}',
-			'.mt-net-badge.off{background:rgba(239,68,68,0.25);color:#fff;border-color:rgba(239,68,68,0.45)}',
-			'.mt-net-badge.off:before{background:#ef4444;box-shadow:0 0 10px #ef4444}',
-			/* 4 Precision Gauges */
-			'.mt-net-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-bottom:18px}',
-			'.mt-net-metric-card{display:flex;flex-direction:column;align-items:center;text-align:center;padding:18px 16px}',
-			'.mt-net-metric-head{display:flex;justify-content:space-between;align-items:center;width:100%;margin-bottom:10px}',
-			'.mt-net-metric-label{font-size:11.5px;color:var(--qm-text-muted);font-weight:750;letter-spacing:0.02em;text-transform:uppercase}',
-			'.mt-net-qual{font-size:10px;font-weight:800;padding:3px 9px;border-radius:999px;letter-spacing:0.02em}',
+			'.mt-net{position:relative;max-width:var(--qm-maxw,1360px);margin:0 auto;color:var(--qm-text);padding-bottom:32px;font-family:var(--qm-font-sans)}',
+			'.mt-net-card{position:relative;background:var(--qm-surface);border:1px solid var(--qm-border);border-radius:var(--qm-radius);box-shadow:var(--qm-shadow);padding:18px 20px}',
+			'.mt-net-hero{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 22px;margin-bottom:16px;background:var(--qm-surface);border-radius:var(--qm-radius);border:1px solid var(--qm-border);color:var(--qm-text);box-shadow:var(--qm-shadow)}',
+			'.mt-net-kicker{font-size:11px;color:var(--qm-accent);font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}',
+			'.mt-net-title{margin:0 0 4px;font-size:19px;font-weight:700;letter-spacing:-.02em;color:var(--qm-text);display:flex;align-items:center;gap:10px}',
+			'.mt-net-sub{font-size:12.5px;color:var(--qm-text-muted);line-height:1.5}',
+			'.mt-op-logo{width:28px;height:28px;border-radius:6px;flex-shrink:0;object-fit:contain;background:var(--qm-surface-2);padding:2px}',
+			'.mt-net-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:650;white-space:nowrap;background:var(--qm-ok-soft);color:var(--qm-ok);border:1px solid var(--qm-ok-border)}',
+			'.mt-net-badge:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--qm-ok)}',
+			'.mt-net-badge.off{background:var(--qm-danger-soft);color:var(--qm-danger);border-color:var(--qm-danger-border)}',
+			'.mt-net-badge.off:before{background:var(--qm-danger)}',
+			'.mt-net-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px;margin-bottom:16px}',
+			'.mt-net-metric-card{display:flex;flex-direction:column;align-items:center;text-align:center;padding:16px;background:var(--qm-surface)!important;border:1px solid var(--qm-border)!important;border-radius:var(--qm-radius)!important;box-shadow:var(--qm-shadow)!important}',
+			'.mt-net-metric-head{display:flex;justify-content:space-between;align-items:center;width:100%;margin-bottom:8px}',
+			'.mt-net-metric-label{font-size:11.5px;color:var(--qm-text-muted);font-weight:650;letter-spacing:0.02em;text-transform:uppercase}',
+			'.mt-net-qual{font-size:10.5px;font-weight:650;padding:2px 8px;border-radius:999px}',
 			'.mt-net-qual.excellent{background:var(--qm-ok-soft);color:var(--qm-ok);border:1px solid var(--qm-ok-border)}',
 			'.mt-net-qual.good{background:var(--qm-accent-soft);color:var(--qm-accent);border:1px solid var(--qm-accent-border)}',
 			'.mt-net-qual.fair{background:var(--qm-warn-soft);color:var(--qm-warn);border:1px solid var(--qm-warn-border)}',
 			'.mt-net-qual.weak{background:var(--qm-danger-soft);color:var(--qm-danger);border:1px solid var(--qm-danger-border)}',
 			'.mt-net-qual.unknown{background:var(--qm-surface-2);color:var(--qm-text-muted);border:1px solid var(--qm-border-soft)}',
-			'.mt-gauge-svg-box{position:relative;width:115px;height:68px;margin:4px 0 8px}',
+			'.mt-gauge-svg-box{position:relative;width:112px;height:66px;margin:2px 0 6px}',
 			'.mt-gauge-svg{width:100%;height:100%}',
-			'.mt-gauge-val{position:absolute;bottom:4px;left:0;right:0;font-size:19px;font-weight:850;color:var(--qm-text);letter-spacing:-.02em;font-variant-numeric:tabular-nums}',
-			'.mt-net-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px;margin-bottom:18px}',
-			'.mt-card-title{font-size:15px;font-weight:800;color:var(--qm-text);display:flex;align-items:center;gap:8px;margin-bottom:16px}',
-			'.mt-net-row{display:flex;justify-content:space-between;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--qm-border-soft);font-size:12.5px}',
+			'.mt-gauge-val{position:absolute;bottom:4px;left:0;right:0;font-size:18px;font-weight:750;color:var(--qm-text);font-family:var(--qm-font-mono);font-variant-numeric:tabular-nums}',
+			'.mt-net-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px;margin-bottom:16px}',
+			'.mt-card-title{font-size:14px;font-weight:650;color:var(--qm-text);display:flex;align-items:center;gap:8px;margin-bottom:12px}',
+			'.mt-net-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-bottom:1px solid var(--qm-border-soft);font-size:12.5px}',
 			'.mt-net-row:last-child{border-bottom:0}',
-			'.mt-net-row span:first-child{color:var(--qm-text-muted);font-weight:600}',
-			'.mt-net-row strong{color:var(--qm-text);font-weight:750;text-align:right;word-break:break-word;font-variant-numeric:tabular-nums}',
-			'.mt-band-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;margin:12px 0}',
-			'.mt-band-option{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:48px;padding:8px 4px;border:1px solid var(--qm-glass-inner-border);border-radius:12px;background:var(--qm-glass-inner);cursor:pointer;font-size:12.5px;font-weight:750;font-variant-numeric:tabular-nums;text-align:center;transition:all .18s cubic-bezier(.16,1,.3,1);-webkit-user-select:none;user-select:none}',
-			'.mt-band-option:hover{border-color:var(--qm-accent);background:#fff;transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,114,245,0.1)}',
-			'.mt-band-option.checked{border-color:var(--qm-accent);background:var(--qm-accent-soft);color:var(--qm-accent);box-shadow:0 4px 14px rgba(0,114,245,0.18), inset 0 0 0 1px var(--qm-accent)}',
+			'.mt-net-row span:first-child{color:var(--qm-text-muted);font-weight:500}',
+			'.mt-net-row strong{color:var(--qm-text);font-weight:650;text-align:right;word-break:break-word;font-family:var(--qm-font-mono);font-variant-numeric:tabular-nums}',
+			'.mt-band-grid,.mt-band-options{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;margin:10px 0}',
+			'.mt-band-option{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:40px;padding:6px 4px;border:1px solid var(--qm-border);border-radius:var(--qm-radius-xs);background:var(--qm-surface-2);color:var(--qm-text-soft);cursor:pointer;font-size:12px;font-weight:650;font-family:var(--qm-font-mono);font-variant-numeric:tabular-nums;text-align:center;transition:all .14s ease;-webkit-user-select:none;user-select:none}',
+			'.mt-band-option:hover{border-color:var(--qm-accent);background:var(--qm-surface);color:var(--qm-text)}',
+			'.mt-band-option.checked{border-color:var(--qm-accent)!important;background:var(--qm-accent-soft)!important;color:var(--qm-accent)!important;box-shadow:inset 0 0 0 1px var(--qm-accent)}',
 			'.mt-band-option input{position:absolute;width:0;height:0;opacity:0;pointer-events:none}',
-			'.mt-scan-panel{margin-top:14px;padding:18px;border-radius:16px;background:rgba(15,23,42,0.96);color:#38bdf8;box-shadow:0 12px 30px rgba(0,0,0,0.25), inset 0 1px 1px rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.1)}',
-			'.mt-scan-raw{margin:0;font:12px/1.65 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;max-height:300px;overflow:auto}',
+			/* 邻区与载波卡片 */
+			'.mt-lock-cell-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:14px}',
+			'.qm-app .mt-lock-cell-card{display:flex;flex-direction:column;gap:10px;padding:15px 16px!important;background:var(--qm-surface-2)!important;border:1px solid var(--qm-border)!important;border-radius:var(--qm-radius-sm)!important;box-shadow:none!important}',
+			'.mt-lock-cell-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--qm-border-soft)}',
+			'.mt-lock-cell-band{font-size:13.5px;font-weight:700;font-family:var(--qm-font-mono);color:var(--qm-text);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+			'.mt-cell-role.pcc{background:var(--qm-accent-soft)!important;border-color:var(--qm-accent-border)!important;color:var(--qm-accent)!important}',
+			'.mt-ssb-serving{margin-bottom:10px}',
+			'.mt-ssb-serving-head{display:flex;align-items:center;justify-content:space-between;gap:8px}',
+			'.mt-ssb-serving-meta{font-size:12px;color:var(--qm-text-muted)}',
+			/* 邻区信号条行：左标签 + 中间进度轨 + 右等宽数值，绝不重叠遮挡 */
+			'.qm-app .mt-sbar{display:grid;grid-template-columns:42px minmax(0,1fr) 64px;align-items:center;gap:10px;background:transparent!important;border-radius:0!important;overflow:visible!important}',
+			'.qm-app .mt-sbar-label{font-size:11px;font-weight:650;color:var(--qm-text-muted);font-family:var(--qm-font-mono);white-space:nowrap}',
+			'.qm-app .mt-sbar-track{height:6px;border-radius:999px;background:var(--qm-surface-3);overflow:hidden}',
+			'.qm-app .mt-sbar-fill{height:100%;border-radius:999px;background:var(--qm-accent);transition:width .25s ease}',
+			'.qm-app .mt-sbar.excellent .mt-sbar-fill{background:var(--qm-ok)}',
+			'.qm-app .mt-sbar.good .mt-sbar-fill{background:var(--qm-accent)}',
+			'.qm-app .mt-sbar.fair .mt-sbar-fill{background:var(--qm-warn)}',
+			'.qm-app .mt-sbar.weak .mt-sbar-fill{background:var(--qm-danger)}',
+			'.qm-app .mt-sbar-value{font-size:12px;font-weight:650;font-family:var(--qm-font-mono);font-variant-numeric:tabular-nums;text-align:right;color:var(--qm-text);white-space:nowrap}',
+			'.mt-lock-cell-pci{font-size:11.5px;color:var(--qm-text-muted);font-family:var(--qm-font-mono);padding-top:2px}',
+			'.mt-lock-cell-card>.btn{margin-top:auto;align-self:flex-start}',
+			'.mt-scan-panel{margin-top:14px;padding:16px;border-radius:var(--qm-radius-sm);background:var(--qm-terminal-bg)!important;color:#e2e8f0!important;border:1px solid var(--qm-terminal-border)!important}',
+			'.mt-scan-raw{margin:0;font:12px/1.65 var(--qm-font-mono);white-space:pre-wrap;max-height:300px;overflow:auto;background:transparent!important;color:#e2e8f0!important;border:0!important;padding:0!important}',
 			'.mt-cell-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}',
-			'.mt-cell-field{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--qm-text-muted);font-weight:600}',
-			'.mt-cell-field input,.mt-cell-field select{width:100%;box-sizing:border-box;min-height:38px;padding:7px 11px;border:1px solid var(--qm-glass-inner-border);background:var(--qm-glass-inner);color:var(--qm-text);border-radius:12px;transition:all .18s ease}',
-			'.mt-cell-field input:focus,.mt-cell-field select:focus{background:#fff;border-color:var(--qm-accent);box-shadow:0 0 0 3px var(--qm-accent-soft);outline:none}',
-			'.mt-cell-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}',
-			'.mt-cell-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin-top:14px}',
-			'.mt-cell-status{padding:14px;border:1px solid var(--qm-glass-inner-border);border-radius:14px;background:var(--qm-glass-inner)}',
+			'.mt-cell-field{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--qm-text-muted);font-weight:550}',
+			'.mt-cell-field input,.mt-cell-field select{width:100%;min-height:36px}',
+			'.mt-cell-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}',
+			'.mt-cell-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin-top:12px}',
+			'.mt-cell-status{padding:12px 14px;border:1px solid var(--qm-border-soft);border-radius:var(--qm-radius-sm);background:var(--qm-surface-2)}',
 			'@media(max-width:980px){.mt-net-metrics{grid-template-columns:repeat(2,1fr)}.mt-net-grid{grid-template-columns:1fr}}',
 			'@media(max-width:680px){.mt-net-hero{flex-direction:column;align-items:flex-start}.mt-net-metrics{grid-template-columns:1fr}}'
 		].join(''));
@@ -388,7 +418,7 @@ return view.extend({
 	metricGauge: function(label, kind, rawValue, unit) {
 		var n = num(rawValue), has = !isNaN(n), pct = 0, cls = 'unknown', ql = '';
 		if (!has) return null;
-		var tags = { excellent: _('Optimal'), good: _('Good'), fair: _('Fair'), weak: _('Poor') };
+		var tags = { excellent: _('极优'), good: _('良好'), fair: _('一般'), weak: _('较弱') };
 		var strokeColor = '#94a3b8';
 		if (has) {
 			if (kind === 'rsrp') { pct = (n + 120) * 2.5; cls = n >= -80 ? 'excellent' : n >= -90 ? 'good' : n >= -100 ? 'fair' : 'weak'; }
@@ -545,7 +575,7 @@ return view.extend({
 			});
 			boxes.push(box);
 			return E('label', { 'class': 'mt-band-option' + (lockedIds[item.id] ? ' checked' : '') },
-				[ box, E('span', {}, item.id) ]);
+				[ box, E('span', {}, formatBandWithPrefix(item.id, bandClass)) ]);
 		});
 
 		var summaryNode = E('span', { 'style': 'font-size:11px;color:var(--qm-text-muted)' }, '');
@@ -583,7 +613,7 @@ return view.extend({
 							_('共 %d 个频段').format(available.length))
 					]),
 					E('p', { 'style': 'margin:0;color:var(--qm-text-muted);font-size:11px' }, locked.length
-						? _('当前锁定 %d 个：').format(locked.length) + locked.map(function(b) { return b.name; }).join('、')
+						? _('当前锁定 %d 个：').format(locked.length) + locked.map(function(b) { return formatBandWithPrefix(b.name || b.id, bandClass); }).join('、')
 						: _('未锁定，模组可自由驻网到该类别全部可用频段。'))
 				]),
 				E('div', { 'style': 'display:flex;align-items:center;gap:8px' }, [
@@ -662,8 +692,9 @@ return view.extend({
 			var dl = pick(c, [ 'dl_bandwidth' ]);
 			var ul = pick(c, [ 'ul_bandwidth' ]);
 			var scs = pick(c, [ 'scs' ]);
+			var bandLabel = formatBandWithPrefix(band, rat);
 			var rows = [
-				self.row(_('制式'), rat), self.row(_('频段'), band),
+				self.row(_('制式'), rat), self.row(_('频段'), bandLabel),
 				self.row(channelType || _('频点'), channel),
 				self.row(_('物理小区标识（PCI）'), pci),
 				self.row(_('下行带宽'), dl), self.row(_('上行带宽'), ul)
@@ -672,7 +703,7 @@ return view.extend({
 				rows.push(E('div', { 'class': 'mt-net-row' }, [ E('span', {}, _('子载波间隔')), E('strong', {}, scsText(scs)) ]));
 			return E('div', { 'class': 'mt-lock-cell-card' }, [
 				E('div', { 'class': 'mt-lock-cell-head' }, [
-					E('span', { 'class': 'mt-lock-cell-band' }, (band || rat || _('载波')) + (channel ? ' · ' + channel : '')),
+					E('span', { 'class': 'mt-lock-cell-band' }, (bandLabel || rat || _('载波')) + (channel ? ' · ' + channel : '')),
 					E('span', { 'class': 'mt-cell-role' + (role === 'pcc' ? ' pcc' : '') }, role ? role.toUpperCase() : _('载波'))
 				])
 			].concat(rows));
@@ -721,19 +752,20 @@ return view.extend({
 				return E('div', { 'class': 'mt-net-row' }, [ E('span', {}, cellFieldLabel(k)),
 					E('strong', {}, cellFieldValue(d[k])) ]);
 			});
+			var bandLabel = formatBandWithPrefix(band, rat);
 			var children = [ E('div', { 'class': 'mt-lock-cell-head' }, [
 				E('span', { 'class': 'mt-lock-cell-band' },
-					(band || rat || _('邻区 %d').format(index + 1)) + (arfcn ? ' · ' + arfcn : '')),
+					(bandLabel || rat || _('邻区 %d').format(index + 1)) + (arfcn ? ' · ' + arfcn : '')),
 				rat ? E('span', { 'class': 'mt-cell-role' }, rat) : null
 			]) ];
 			if (rsrp !== '') children.push(signalBar(rsrp, 'rsrp', _('RSRP')));
 			if (rsrq !== '') children.push(signalBar(rsrq, 'rsrq', _('RSRQ')));
 			if (sinr !== '') children.push(signalBar(sinr, 'sinr', _('SINR')));
-			if (pci) children.push(E('div', { 'style': 'margin-top:6px;font-size:11px;color:var(--qm-text-muted)' }, _('物理小区标识（PCI）：') + pci));
+			if (pci) children.push(E('div', { 'class': 'mt-lock-cell-pci' }, _('PCI：') + pci));
 			/* 只复制参数，绝不直接发锁小区命令。 */
 			if (pci && arfcn && !isDisabled(disabled, 'neighborcell'))
 				children.push(E('button', {
-					'type': 'button', 'class': 'btn cbi-button-action', 'style': 'margin-top:10px',
+					'type': 'button', 'class': 'btn cbi-button-action', 'style': 'margin-top:4px',
 					'click': function() { self.fillCellDraft(d, item.group || rat); }
 				}, _('填入锁定参数')));
 			return E('div', { 'class': 'mt-lock-cell-card' }, children.concat(extra));
@@ -1065,7 +1097,7 @@ return view.extend({
 				return E('div', { 'class': 'mt-locksum-group' }, [
 					E('span', { 'class': 'mt-locksum-label' }, bandClassLabel(k)),
 					E('span', { 'class': 'mt-locksum-chips' }, locked.length
-						? locked.map(function(b) { return E('span', { 'class': 'mt-locksum-chip' }, b.id); })
+						? locked.map(function(b) { return E('span', { 'class': 'mt-locksum-chip' }, formatBandWithPrefix(b.id, k)); })
 						: [ E('span', { 'class': 'mt-locksum-chip off' }, _('未锁定')) ]),
 					availCount ? E('span', { 'style': 'font-size:10px;color:var(--qm-text-muted)' },
 						_('可用 %d').format(availCount)) : null
@@ -1111,7 +1143,7 @@ return view.extend({
 				this.metricGauge(_('参考信号接收功率（RSRP）'), 'rsrp', rsrp, _('dBm（毫瓦分贝）')),
 				this.metricGauge(_('参考信号接收质量（RSRQ）'), 'rsrq', rsrq, _('dB（分贝）')),
 				this.metricGauge(_('信号与干扰加噪声比（SINR）'), 'sinr', sinr, _('dB（分贝）')),
-				this.metricBand(_('当前频段'), band)
+				this.metricBand(_('当前频段'), formatBandWithPrefix(band, networkMode))
 			]),
 
 			/* 2 列网络状态与服务小区卡片 */
@@ -1123,7 +1155,7 @@ return view.extend({
 					]),
 					this.row(_('网络模式'), networkMode),
 					this.row(_('移动国家码 / 移动网络码（MCC / MNC）'), (mcc && mnc) ? (mcc + ' / ' + mnc) : ''),
-					this.row(_('频段'), band),
+					this.row(_('频段'), formatBandWithPrefix(band, networkMode)),
 					this.row(_('绝对射频信道号（EARFCN / ARFCN）'), earfcn),
 					this.row(_('物理小区标识（PCI）'), pci),
 					this.row(_('小区 ID'), cellId),

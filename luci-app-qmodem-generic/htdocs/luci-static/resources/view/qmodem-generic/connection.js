@@ -131,79 +131,78 @@ return view.extend({
 
 	styleNode: function() {
 		return controls.injectStyleOnce('qm-connection-style', [
-			'.qm-app{--qm-glass-bg:var(--qm-glass);--qm-glass-border:var(--qm-glass-border);--qm-glass-shadow:var(--qm-shadow);--qm-primary:var(--qm-accent);--qm-success:var(--qm-ok);--qm-warning:var(--qm-warn)}',
-			'.mtconn-page{position:relative;max-width:1220px;margin:0 auto;color:var(--qm-text);padding-bottom:36px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}',
-			'.mtconn-bg-glow1{position:absolute;top:-60px;left:6%;width:450px;height:450px;background:var(--qm-glow-a);border-radius:50%;filter:blur(60px);pointer-events:none;z-index:0}',
-			'.mtconn-bg-glow2{position:absolute;top:340px;right:5%;width:420px;height:420px;background:var(--qm-glow-b);border-radius:50%;filter:blur(60px);pointer-events:none;z-index:0}',
-			'.mtconn-card{position:relative;z-index:1;background:var(--qm-glass-bg);backdrop-filter:var(--qm-glass-blur);-webkit-backdrop-filter:var(--qm-glass-blur);border:1px solid var(--qm-glass-border);border-radius:var(--qm-radius);box-shadow:var(--qm-glass-shadow);padding:24px;transition:transform .24s cubic-bezier(.16,1,.3,1),box-shadow .24s ease}',
-			'.mtconn-card:hover{transform:translateY(-2px);box-shadow:0 16px 38px -4px rgba(22,34,64,0.08), inset 0 1px 1.5px rgba(255,255,255,0.95)}',
-			'.mtconn-hero{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:26px 32px;margin-bottom:18px;background:linear-gradient(135deg,rgba(0,114,245,0.9) 0%,rgba(9,88,217,0.85) 50%,rgba(16,185,129,0.8) 100%);border-radius:var(--qm-radius);border:1px solid var(--qm-glass-border);color:#fff;box-shadow:0 14px 34px -8px rgba(0,114,245,0.32), inset 0 1px 2px rgba(255,255,255,0.45);position:relative;overflow:hidden}',
-			'.mtconn-hero::before{content:"";position:absolute;top:-50%;right:-10%;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,0.22) 0%,transparent 70%);pointer-events:none}',
-			'.mtconn-title{margin:0 0 6px;font-size:25px;font-weight:800;letter-spacing:-.02em;color:#fff}',
-			'.mtconn-sub{font-size:12.5px;color:rgba(255,255,255,0.88);line-height:1.5}',
-			'.mtconn-state{display:inline-flex;align-items:center;gap:8px;padding:8px 18px;border-radius:999px;background:rgba(255,255,255,0.2);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.35);box-shadow:0 4px 14px rgba(0,0,0,0.08);font-size:13px;font-weight:800;color:#fff;white-space:nowrap}',
-			'.mtconn-dot{width:10px;height:10px;border-radius:50%;background:#94a3b8;position:relative}',
-			'.mtconn-state.online{color:#fff;background:rgba(16,185,129,0.3);border-color:rgba(16,185,129,0.5)}',
-			'.mtconn-state.online .mtconn-dot{background:#10b981;box-shadow:0 0 10px #10b981;animation:qmConnPulse 2s infinite}',
-			'@keyframes qmConnPulse{0%{box-shadow:0 0 0 0 rgba(16,185,129,0.7)}70%{box-shadow:0 0 0 10px rgba(16,185,129,0)}100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}}',
-			'.mtconn-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-bottom:18px}',
-			'.mtconn-fact-card{display:flex;align-items:center;gap:14px;padding:16px 20px;border-radius:18px;background:var(--qm-glass);border:1px solid var(--qm-glass-border);box-shadow:var(--qm-shadow)}',
-			'.mtconn-fact-icon{width:42px;height:42px;border-radius:14px;background:var(--qm-glass-inner);border:1px solid var(--qm-glass-inner-border);display:flex;align-items:center;justify-content:center;color:var(--qm-accent);flex-shrink:0;box-shadow:0 2px 8px rgba(0,114,245,0.08)}',
-			'.mtconn-fact-label{font-size:11px;color:var(--qm-text-muted);font-weight:700;letter-spacing:0.02em;text-transform:uppercase;margin-bottom:3px}',
-			'.mtconn-fact-val{font-size:16px;font-weight:800;color:var(--qm-text);word-break:break-all;letter-spacing:-.01em;font-variant-numeric:tabular-nums}',
-			'.mtconn-topo-card{padding:22px 26px;margin-bottom:18px}',
-			'.mtconn-topo-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}',
-			'.mtconn-topo-title{font-size:15px;font-weight:800;color:var(--qm-text);display:flex;align-items:center;gap:8px}',
-			'.mtconn-topo-sub{font-size:11.5px;color:var(--qm-text-muted)}',
-			'.mtconn-topo-svg{width:100%;height:100px;display:block}',
+			'.mtconn-page{position:relative;max-width:var(--qm-maxw,1360px);margin:0 auto;color:var(--qm-text);padding-bottom:32px;font-family:var(--qm-font-sans)}',
+			'.mtconn-card{position:relative;background:var(--qm-surface);border:1px solid var(--qm-border);border-radius:var(--qm-radius);box-shadow:var(--qm-shadow);padding:18px 20px}',
+			'.mtconn-hero{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 22px;margin-bottom:16px;background:var(--qm-surface);border-radius:var(--qm-radius);border:1px solid var(--qm-border);color:var(--qm-text);box-shadow:var(--qm-shadow)}',
+			'.mtconn-title{margin:0 0 4px;font-size:19px;font-weight:700;letter-spacing:-.02em;color:var(--qm-text)}',
+			'.mtconn-sub{font-size:12.5px;color:var(--qm-text-muted);line-height:1.5}',
+			'.mtconn-state{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;background:var(--qm-surface-2);border:1px solid var(--qm-border);font-size:12px;font-weight:650;color:var(--qm-text-soft);white-space:nowrap}',
+			'.mtconn-dot{width:7px;height:7px;border-radius:50%;background:var(--qm-text-muted)}',
+			'.mtconn-state.online{color:var(--qm-ok);background:var(--qm-ok-soft);border-color:var(--qm-ok-border)}',
+			'.mtconn-state.online .mtconn-dot{background:var(--qm-ok)}',
+			'.mtconn-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-bottom:16px}',
+			'.mtconn-fact-card{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:var(--qm-radius);background:var(--qm-surface);border:1px solid var(--qm-border);box-shadow:var(--qm-shadow)}',
+			'.mtconn-fact-icon{width:36px;height:36px;border-radius:9px;background:var(--qm-accent-soft);border:1px solid var(--qm-accent-border);display:flex;align-items:center;justify-content:center;color:var(--qm-accent);flex-shrink:0}',
+			'.mtconn-fact-label{font-size:11px;color:var(--qm-text-muted);font-weight:600;margin-bottom:2px}',
+			'.mtconn-fact-val{font-size:15px;font-weight:700;color:var(--qm-text);word-break:break-all;font-family:var(--qm-font-mono);font-variant-numeric:tabular-nums}',
+			'.mtconn-topo-card{padding:18px 20px;margin-bottom:16px}',
+			'.mtconn-topo-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap}',
+			'.mtconn-topo-title{font-size:14px;font-weight:650;color:var(--qm-text);display:flex;align-items:center;gap:8px}',
+			'.mtconn-topo-sub{font-size:12px;color:var(--qm-text-muted)}',
+			'.mtconn-topo-svg{width:100%;height:96px;display:block}',
 			'@keyframes qmStreamFlow{to{stroke-dashoffset:-36}}',
-			'.qm-stream-line{stroke-dasharray:8,6;animation:qmStreamFlow 1.5s linear infinite}',
-			'.mtconn-actions-bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:18px}',
-			'.mtconn-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 22px;border-radius:14px;font-size:13px;font-weight:750;cursor:pointer;transition:all .2s cubic-bezier(.16,1,.3,1);border:1px solid var(--qm-glass-inner-border);background:var(--qm-glass-inner);color:var(--qm-text)}',
-			'.mtconn-btn:hover{background:#fff;transform:translateY(-1px);box-shadow:0 4px 14px rgba(22,34,64,0.06)}',
-			'.mtconn-btn-primary{background:linear-gradient(135deg,#0072f5 0%,#0050b3 100%)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 4px 14px rgba(0,114,245,0.25)!important}',
-			'.mtconn-btn-primary:hover{box-shadow:0 6px 20px rgba(0,114,245,0.38)!important;transform:translateY(-1.5px)!important}',
+			'.qm-stream-line{stroke-dasharray:8,6;animation:qmStreamFlow 1.6s linear infinite}',
+			'.mtconn-actions-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:16px}',
+			'.mtconn-btn{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:6px 14px;border-radius:var(--qm-radius-xs);font-size:12.5px;font-weight:600;cursor:pointer;border:1px solid var(--qm-border);background:var(--qm-surface);color:var(--qm-text);transition:background-color .14s ease,border-color .14s ease}',
+			'.mtconn-btn:hover{background:var(--qm-surface-2);border-color:var(--qm-border-strong)}',
+			'.mtconn-btn-primary{background:var(--qm-accent)!important;color:#fff!important;border-color:var(--qm-accent)!important}',
 			'.mtconn-btn-danger{background:var(--qm-danger-soft)!important;color:var(--qm-danger)!important;border-color:var(--qm-danger-border)!important}',
-			'.mtconn-btn-danger:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(239,68,68,0.2)}',
-			'.mtconn-session-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin-bottom:18px}',
-			'.mtconn-runtime-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin-bottom:18px}',
-			'.mtconn-sec-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px}',
-			'.mtconn-sec-title{font-size:15px;font-weight:800;color:var(--qm-text);display:flex;align-items:center;gap:8px}',
-			'.mtconn-sec-sub{font-size:11.5px;color:var(--qm-text-muted);margin-top:2px}',
-			'.mtconn-badge{padding:4px 12px;border-radius:999px;font-size:10.5px;font-weight:750;letter-spacing:.02em}',
+			'.mtconn-session-stack{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;margin-bottom:16px;align-items:stretch}',
+			'.mtconn-dial-summary{display:flex;flex-direction:column}',
+			'.mtconn-session-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin-bottom:16px}',
+			'.mtconn-runtime-grid{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}',
+			'.mtconn-runtime-item{padding:10px 14px;border-radius:var(--qm-radius-sm);background:var(--qm-surface-2);border:1px solid var(--qm-border-soft);display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}',
+			'.mtconn-runtime-label{font-size:12px;color:var(--qm-text-muted);font-weight:550;white-space:nowrap}',
+			'.mtconn-runtime-value{font-size:13px;font-weight:700;color:var(--qm-text);font-family:var(--qm-font-mono);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+			'.mtconn-runtime-value.online{color:var(--qm-ok)}',
+			'.mtconn-runtime-value.offline{color:var(--qm-danger)}',
+			'.mtconn-dial-extra{margin-top:auto;border:1px solid var(--qm-border-soft);border-radius:var(--qm-radius-xs);background:var(--qm-surface-2);padding:8px 12px}',
+			'.mtconn-dial-extra summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--qm-text-soft)}',
+			'.mtconn-dial-list{margin-top:8px;padding-top:6px;border-top:1px solid var(--qm-border-soft)}',
+			'.mtconn-sec-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}',
+			'.mtconn-sec-title{font-size:14px;font-weight:650;color:var(--qm-text);display:flex;align-items:center;gap:8px}',
+			'.mtconn-sec-sub{font-size:12px;color:var(--qm-text-muted);margin-top:2px}',
+			'.mtconn-badge{padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600}',
 			'.mtconn-badge.online{background:var(--qm-ok-soft);color:var(--qm-ok);border:1px solid var(--qm-ok-border)}',
 			'.mtconn-badge.offline{background:var(--qm-surface-2);color:var(--qm-text-muted);border:1px solid var(--qm-border-soft)}',
-			'.mtconn-address-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 24px}',
-			'.mtconn-kv-row{display:flex;justify-content:space-between;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--qm-border-soft);font-size:12.5px}',
+			'.mtconn-address-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 20px}',
+			'.mtconn-kv-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-bottom:1px solid var(--qm-border-soft);font-size:12.5px}',
 			'.mtconn-kv-row:last-child{border-bottom:0}',
-			'.mtconn-kv-label{color:var(--qm-text-muted);font-weight:600}',
-			'.mtconn-kv-val{color:var(--qm-text);font-weight:700;text-align:right;word-break:break-all;font-variant-numeric:tabular-nums}',
-			'.mtconn-config-card{margin-bottom:18px}',
+			'.mtconn-kv-label{color:var(--qm-text-muted);font-weight:500}',
+			'.mtconn-kv-val{color:var(--qm-text);font-weight:600;text-align:right;word-break:break-all;font-family:var(--qm-font-mono);font-variant-numeric:tabular-nums}',
+			'.mtconn-config-card{margin-bottom:16px}',
 			'.mtconn-config-card .cbi-map>h2,.mtconn-config-card .cbi-map-descr,.mtconn-config-card .cbi-section>h3{display:none}',
 			'.mtconn-config-card .cbi-section{margin:0;padding:0;border:0;box-shadow:none}',
 			'.mtconn-config-card .cbi-section-node{padding:0}',
-			'.mtconn-config-card .cbi-value{padding:12px 0;border-bottom:1px solid var(--qm-border-soft);display:grid;grid-template-columns:180px 1fr;align-items:center}',
+			'.mtconn-config-card .cbi-value{padding:11px 0;border-bottom:1px solid var(--qm-border-soft);display:grid;grid-template-columns:170px 1fr;gap:12px;align-items:center}',
 			'.mtconn-config-card .cbi-value:last-child{border-bottom:0}',
-			'.mtconn-config-card .cbi-value-title{font-size:13px;font-weight:700;color:var(--qm-text-soft)}',
+			'.mtconn-config-card .cbi-value-title{font-size:12.5px;font-weight:550;color:var(--qm-text-soft)}',
 			'.mtconn-config-card .cbi-value-field{padding:0}',
-			'.mtconn-config-card .cbi-input-text,.mtconn-config-card select{background:var(--qm-glass-inner);border:1px solid var(--qm-glass-inner-border);border-radius:12px;padding:8px 14px;font-size:13px;color:var(--qm-text);transition:all .2s ease;width:100%;max-width:420px}',
-			'.mtconn-config-card .cbi-input-text:focus,.mtconn-config-card select:focus{background:#fff;border-color:var(--qm-accent);box-shadow:0 0 0 3px var(--qm-accent-soft);outline:none}',
-			'.mtconn-config-footer{margin-top:16px;padding-top:14px;border-top:1px solid var(--qm-border-soft);display:flex;justify-content:flex-end}',
-			'.mtconn-details{margin-bottom:18px;overflow:hidden}',
-			'.mtconn-details summary{list-style:none;cursor:pointer;padding:16px 22px;display:flex;align-items:center;justify-content:space-between;font-size:14.5px;font-weight:750;color:var(--qm-text)}',
+			'.mtconn-config-card .cbi-input-text,.mtconn-config-card select{width:100%;max-width:420px}',
+			'.mtconn-config-footer{margin-top:14px;padding-top:12px;border-top:1px solid var(--qm-border-soft);display:flex;justify-content:flex-end}',
+			'.mtconn-details{margin-bottom:16px;overflow:hidden}',
+			'.mtconn-details summary{list-style:none;cursor:pointer;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:650;color:var(--qm-text)}',
 			'.mtconn-details summary::-webkit-details-marker{display:none}',
-			'.mtconn-chevron{display:inline-block;transition:transform .2s ease;font-size:18px;color:var(--qm-text-muted);font-weight:700}',
+			'.mtconn-chevron{display:inline-block;transition:transform .16s ease;font-size:16px;color:var(--qm-text-muted)}',
 			'.mtconn-details[open] .mtconn-chevron{transform:rotate(90deg)}',
-			'.mtconn-details-body{padding:0 22px 22px;border-top:1px solid var(--qm-border-soft)}',
-			'.mtconn-term-box{background:rgba(15,23,42,0.96);border-radius:16px;padding:16px 20px;margin-top:14px;box-shadow:0 12px 30px rgba(0,0,0,0.25), inset 0 1px 1px rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.1)}',
-			'.mtconn-term-header{display:flex;align-items:center;gap:7px;margin-bottom:12px}',
-			'.mtconn-term-dot{width:11px;height:11px;border-radius:50%;box-shadow:0 1px 2px rgba(0,0,0,0.3)}',
-			'.mtconn-term-dot.r{background:#ff5f56;border:1px solid #e0443e}',
-			'.mtconn-term-dot.y{background:#ffbd2e;border:1px solid #dea123}',
-			'.mtconn-term-dot.g{background:#27c93f;border:1px solid #1aab29}',
-			'.mtconn-term-log{margin:0;max-height:280px;overflow:auto;color:#38bdf8;font:12px/1.65 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap}',
-			'@media(max-width:980px){.mtconn-facts{grid-template-columns:repeat(2,1fr)}.mtconn-session-grid{grid-template-columns:1fr}}',
-			'@media(max-width:680px){.mtconn-hero{flex-direction:column;align-items:flex-start}.mtconn-facts{grid-template-columns:1fr}.mtconn-config-card .cbi-value{grid-template-columns:1fr;gap:6px}}'
+			'.mtconn-details-body{padding:0 18px 18px;border-top:1px solid var(--qm-border-soft)}',
+			'.mtconn-term-box{background:var(--qm-terminal-bg);border-radius:var(--qm-radius-sm);padding:14px 16px;margin-top:12px;border:1px solid var(--qm-terminal-border)}',
+			'.mtconn-term-header{display:flex;align-items:center;gap:6px;margin-bottom:10px}',
+			'.mtconn-term-dot{width:9px;height:9px;border-radius:50%}',
+			'.mtconn-term-dot.r{background:#ef4444}.mtconn-term-dot.y{background:#f59e0b}.mtconn-term-dot.g{background:#10b981}',
+			'.mtconn-term-log{margin:0;max-height:280px;overflow:auto;color:#e2e8f0;font:12px/1.65 var(--qm-font-mono);white-space:pre-wrap;background:transparent!important;border:0!important;padding:0!important}',
+			'@media(max-width:980px){.mtconn-facts{grid-template-columns:repeat(2,1fr)}.mtconn-session-stack,.mtconn-session-grid{grid-template-columns:1fr}}',
+			'@media(max-width:680px){.mtconn-hero{flex-direction:column;align-items:flex-start}.mtconn-facts{grid-template-columns:1fr}.mtconn-runtime-grid{grid-template-columns:1fr}.mtconn-config-card .cbi-value{grid-template-columns:1fr;gap:6px}}'
 		].join(''));
 	},
 
@@ -244,40 +243,38 @@ return view.extend({
 			'    </filter>',
 			'  </defs>',
 			'  <!-- Node 1: WWAN Host Interface -->',
-			'  <g transform="translate(15, 14)" filter="url(#qmNodeGlow)">',
-			'    <rect x="0" y="0" width="125" height="58" rx="14" fill="rgba(255,255,255,0.85)" stroke="rgba(255,255,255,0.95)" stroke-width="1.8"/>',
-			'    <rect x="0" y="0" width="125" height="58" rx="14" fill="none" stroke="rgba(0,114,245,0.15)" stroke-width="1"/>',
-			'    <circle cx="24" cy="29" r="7" fill="#0072f5"/>',
-			'    <text x="40" y="26" font-size="12.5" font-weight="800" fill="#0f172a">' + controls.xmlText(iface) + '</text>',
-			'    <text x="40" y="42" font-size="10" font-weight="600" fill="#64748b">' + _('Host WWAN') + '</text>',
+			'  <g transform="translate(15, 14)">',
+			'    <rect x="0" y="0" width="125" height="58" rx="12" fill="var(--qm-surface-2)" stroke="var(--qm-border)" stroke-width="1.2"/>',
+			'    <circle cx="22" cy="29" r="6" fill="var(--qm-accent)"/>',
+			'    <text x="36" y="26" font-size="12" font-weight="700" fill="var(--qm-text)">' + controls.xmlText(iface) + '</text>',
+			'    <text x="36" y="42" font-size="10" font-weight="500" fill="var(--qm-text-muted)">' + _('Host WWAN') + '</text>',
 			'  </g>',
 			'  <!-- Pipeline Link 1 -->',
-			'  <line x1="145" y1="43" x2="195" y2="43" stroke="' + strokeColor + '" stroke-width="3" stroke-linecap="round" class="' + streamLineClass + '"/>',
+			'  <line x1="145" y1="43" x2="195" y2="43" stroke="' + strokeColor + '" stroke-width="2.4" stroke-linecap="round" class="' + streamLineClass + '"/>',
 			'  <!-- Node 2: QModem Baseband Core Engine -->',
-			'  <g transform="translate(195, 14)" filter="url(#qmNodeGlow)">',
-			'    <rect x="0" y="0" width="150" height="58" rx="14" fill="rgba(255,255,255,0.85)" stroke="rgba(255,255,255,0.95)" stroke-width="1.8"/>',
-			'    <rect x="0" y="0" width="150" height="58" rx="14" fill="none" stroke="rgba(16,185,129,0.2)" stroke-width="1"/>',
-			'    <circle cx="24" cy="29" r="7" fill="' + dotColor + '"/>',
-			'    <text x="40" y="26" font-size="12.5" font-weight="800" fill="#0f172a">QModem Core</text>',
-			'    <text x="40" y="42" font-size="10" font-weight="600" fill="#64748b">' + statusText + '</text>',
+			'  <g transform="translate(195, 14)">',
+			'    <rect x="0" y="0" width="150" height="58" rx="12" fill="var(--qm-surface-2)" stroke="var(--qm-border)" stroke-width="1.2"/>',
+			'    <circle cx="22" cy="29" r="6" fill="' + dotColor + '"/>',
+			'    <text x="36" y="26" font-size="12" font-weight="700" fill="var(--qm-text)">QModem Core</text>',
+			'    <text x="36" y="42" font-size="10" font-weight="500" fill="var(--qm-text-muted)">' + statusText + '</text>',
 			'  </g>',
 			'  <!-- Pipeline Link 2 -->',
-			'  <line x1="350" y1="43" x2="400" y2="43" stroke="' + strokeColor + '" stroke-width="3" stroke-linecap="round" class="' + streamLineClass + '" style="animation-duration:1.2s;"/>',
+			'  <line x1="350" y1="43" x2="400" y2="43" stroke="' + strokeColor + '" stroke-width="2.4" stroke-linecap="round" class="' + streamLineClass + '" style="animation-duration:1.2s;"/>',
 			'  <!-- Node 3: 5G RAN Carrier Gateway -->',
-			'  <g transform="translate(400, 14)" filter="url(#qmNodeGlow)">',
-			'    <rect x="0" y="0" width="125" height="58" rx="14" fill="rgba(255,255,255,0.85)" stroke="rgba(255,255,255,0.95)" stroke-width="1.8"/>',
-			'    <rect x="0" y="0" width="125" height="58" rx="14" fill="none" stroke="rgba(14,165,233,0.2)" stroke-width="1"/>',
-			'    <circle cx="24" cy="29" r="7" fill="#0ea5e9"/>',
-			'    <text x="40" y="26" font-size="12.5" font-weight="800" fill="#0f172a">5G RAN</text>',
-			'    <text x="40" y="42" font-size="10" font-weight="600" fill="#64748b">' + (connected ? 'IPv4 / IPv6' : _('Standby')) + '</text>',
+			'  <g transform="translate(400, 14)">',
+			'    <rect x="0" y="0" width="125" height="58" rx="12" fill="var(--qm-surface-2)" stroke="var(--qm-border)" stroke-width="1.2"/>',
+			'    <circle cx="22" cy="29" r="6" fill="var(--qm-accent-2)"/>',
+			'    <text x="36" y="26" font-size="12" font-weight="700" fill="var(--qm-text)">5G RAN</text>',
+			'    <text x="36" y="42" font-size="10" font-weight="500" fill="var(--qm-text-muted)">' + (connected ? 'IPv4 / IPv6' : _('Standby')) + '</text>',
 			'  </g>',
 			'</svg>'
 		].join('');
 		return svgNode(svgStr);
 	},
 
-	addressPanel: function(res) {
+	addressPanel: function(res, extra) {
 		var self = this;
+		extra = extra || {};
 		var ifstat = res.ifstat || {};
 		var devstat = res.devstat || {};
 		var dns = plainObject(res.dns, 'dns');
@@ -357,7 +354,9 @@ return view.extend({
 						serviceKnown ? (serviceOn ? 'online' : 'offline') : ''),
 					runtimeItem(_('移动网络'), connected ? _('已连接') : _('未连接'),
 						connected ? 'online' : 'offline'),
-					runtimeItem(_('网络接口'), res.iface || '--')
+					runtimeItem(_('网络接口'), res.iface || '--'),
+					runtimeItem('APN', extra.apn || '--'),
+					runtimeItem(_('IP 协议'), extra.pdp || '--')
 				]),
 				dialRows.length ? E('details', { 'class': 'mtconn-dial-extra' }, [
 					E('summary', {}, _('查看 %d 项拨号诊断信息').format(dialRows.length)),
@@ -707,42 +706,8 @@ return view.extend({
 					])
 				]),
 
-				/* 4 列关键指标速览 */
-				E('div', { 'class': 'mtconn-facts' }, [
-					self.renderFactCard(
-						'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg>',
-						_('配置节'), section
-					),
-					self.renderFactCard(
-						'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>',
-						_('网络接口'), res.iface
-					),
-					self.renderFactCard(
-						'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
-						'APN', configuredApn
-					),
-					self.renderFactCard(
-						'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/></svg>',
-						_('IP 协议'), configuredPdp
-					)
-				]),
-
-				/* 动态 SVG 拓扑通路 */
-				E('section', { 'class': 'mtconn-card mtconn-topo-card' }, [
-					E('div', { 'class': 'mtconn-topo-head' }, [
-						E('div', {}, [
-							E('div', { 'class': 'mtconn-topo-title' }, [
-								svgNode('<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0072f5" stroke-width="2.2" stroke-linecap="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>'),
-								_('动态数据通路拓扑')
-							]),
-							E('div', { 'class': 'mtconn-topo-sub' }, _('主机网卡接口、QModem 驱动核心与移动蜂窝 WAN 实时链路'))
-						])
-					]),
-					self.renderSvgDataTunnel(res, connected)
-				]),
-
 				/* 地址面板与拨号状态 */
-				self.addressPanel(res),
+				self.addressPanel(res, { apn: configuredApn, pdp: configuredPdp }),
 
 				/* 手动拨号控制：显式 button 类型，避免 LuCI CBI 表单误提交。 */
 				E('div', { 'class': 'mtconn-actions-bar' }, [
