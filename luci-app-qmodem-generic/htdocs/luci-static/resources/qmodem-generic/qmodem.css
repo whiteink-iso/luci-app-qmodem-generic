@@ -507,7 +507,7 @@
   border: 1px solid var(--qm-border-soft);
   font-size: 11.5px;
 }
-.qm-ambr-strip span:first-child {
+.qm-ambr-strip > span:first-child {
   color: var(--qm-text-muted);
 }
 .qm-ambr-strip strong {
