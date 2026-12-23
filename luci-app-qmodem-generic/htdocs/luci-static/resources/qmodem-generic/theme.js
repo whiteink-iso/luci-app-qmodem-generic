@@ -72,7 +72,6 @@ var CSS_TOKENS = [
 	'--mt5700-amber:var(--qm-warn);--mt5700-danger:var(--qm-danger);--mt5700-danger-pale:var(--qm-danger-soft);',
 	'--mt5700-radius-sm:var(--qm-radius-xs);--mt5700-radius-md:var(--qm-radius-sm);--mt5700-radius-lg:var(--qm-radius);--mt5700-radius-xl:var(--qm-radius);',
 	'--mt5700-shadow-sm:var(--qm-shadow);--mt5700-shadow-md:var(--qm-shadow);--mt5700-shadow-lg:var(--qm-shadow-md);',
-	'font-family:var(--qm-font-sans);color:var(--qm-text);-webkit-font-smoothing:antialiased;',
 	'}',
 
 	/* 深色模式：中性石墨深灰（适配 Argon #1e1e1e 与 Aurora/Material 深底），不依赖宿主可能残留的浅色 --background-color-* */
@@ -118,22 +117,41 @@ var CSS_TOKENS = [
 ].join('');
 
 /* ------------------------------------------------------------------ */
-/* 2) 基础排版、容器与杂项清理                                          */
+/* 2) 基础排版、容器与杂项清理（严格限定在 QModem 视图容器内，零外溢）   */
 /* ------------------------------------------------------------------ */
 
+var QM_ROOTS = [
+	'.qm-shell', '.mt-net', '.mt-system', '.mt-sms', '.mt-hardware', '.mt-terminal',
+	'.mt-ui-page', '.mt-anime-container', '.mt5700-page', '.mtconn-page', '.mt-diag-page', '.qm-card'
+];
+function rootSel() {
+	return QM_ROOTS.map(function(r) { return '.qm-app ' + r; }).join(',');
+}
+function inScope(selectors) {
+	var parts = String(selectors).split(',');
+	var out = [];
+	QM_ROOTS.forEach(function(root) {
+		parts.forEach(function(p) {
+			p = p.trim();
+			if (p) out.push('.qm-app ' + root + ' ' + p);
+		});
+	});
+	return out.join(',');
+}
+
 var CSS_BASE = [
-	'.qm-app *,.qm-app *::before,.qm-app *::after{box-sizing:border-box}',
-	'.qm-app .qm-shell,.qm-app [class$="-page"],.qm-app .mt-net,.qm-app .mt-system,.qm-app .mt-sms,',
+	rootSel() + '{box-sizing:border-box;font-family:var(--qm-font-sans);color:var(--qm-text);-webkit-font-smoothing:antialiased}',
+	inScope('*,*::before,*::after') + '{box-sizing:border-box}',
+	'.qm-app .qm-shell,.qm-app .mt-net,.qm-app .mt-system,.qm-app .mt-sms,',
 	'.qm-app .mt-hardware,.qm-app .mt-terminal,.qm-app .mt-ui-page,.qm-app .mt-anime-container,',
 	'.qm-app .mt5700-page,.qm-app .mtconn-page,.qm-app .mt-diag-page{width:100%;max-width:var(--qm-maxw);margin:0 auto}',
-	'.qm-app h1,.qm-app h2,.qm-app h3,.qm-app h4{margin:0;color:var(--qm-text);line-height:1.3;letter-spacing:-0.015em}',
-	'.qm-app .mt5700-page h1,.qm-app .mt5700-page h2,.qm-app .mt5700-page h3,.qm-app .mt5700-page h4,.qm-app .mt-ui-page h1,.qm-app .mt-ui-page h2,.qm-app .mt-ui-page h3,.qm-app .mt-ui-page h4,.qm-app .qm-shell h1,.qm-app .qm-shell h2,.qm-app .qm-shell h3,.qm-app .qm-shell h4,.qm-app .qm-card h1,.qm-app .qm-card h2,.qm-app .qm-card h3,.qm-app .qm-card h4,.qm-app .mt-net h1,.qm-app .mt-net h2,.qm-app .mt-net h3,.qm-app .mt-system h1,.qm-app .mt-system h2,.qm-app .mt-system h3,.qm-app .mt-terminal h1,.qm-app .mt-terminal h2,.qm-app .mt-terminal h3,.qm-app .mtconn-page h1,.qm-app .mtconn-page h2,.qm-app .mtconn-page h3,.qm-app .mt-diag-page h1,.qm-app .mt-diag-page h2,.qm-app .mt-diag-page h3{background:transparent!important;padding:0;border:0;box-shadow:none!important}',
-	'.qm-app p{margin:0}',
-	'.qm-app a{color:var(--qm-accent);text-decoration:none}',
-	'.qm-app a:hover{text-decoration:underline}',
-	'.qm-app hr{border:0;border-top:1px solid var(--qm-border-soft);margin:14px 0}',
-	'.qm-app strong,.qm-app b{color:var(--qm-text)}',
-	'.qm-app :focus-visible{outline:2px solid var(--qm-accent);outline-offset:2px;border-radius:6px}',
+	inScope('h1,h2,h3,h4') + '{margin:0;padding:0;border:0;background:transparent!important;box-shadow:none!important;color:var(--qm-text);line-height:1.3;letter-spacing:-0.015em}',
+	inScope('p') + '{margin:0}',
+	inScope('a') + '{color:var(--qm-accent);text-decoration:none}',
+	inScope('a:hover') + '{text-decoration:underline}',
+	inScope('hr') + '{border:0;border-top:1px solid var(--qm-border-soft);margin:14px 0}',
+	inScope('strong,b') + '{color:var(--qm-text)}',
+	inScope(':focus-visible') + '{outline:2px solid var(--qm-accent);outline-offset:2px;border-radius:6px}',
 	/* 彻底移除所有装饰性弥散光斑与二次元全局背景层 */
 	'.qm-app .qm-ambient-orb,.qm-app [class*="bg-glow"],.qm-app [class*="term-glow"],#mt5700-global-bg{display:none!important}'
 ].join('');
@@ -257,11 +275,11 @@ var CSS_COMPONENTS = [
 
 var CSS_APPEARANCE = [
 	'.qm-app .qm-appearance-card{margin-bottom:16px}',
-	'.qm-app .qm-btn-primary,.qm-app .mt-sys-btn-primary,.qm-app .mtconn-btn-primary,.qm-app .mt-sms-btn-primary,',
-	'.qm-app .cbi-button-apply,.qm-app .cbi-button-action{background:var(--qm-accent)!important;border-color:var(--qm-accent)!important;color:var(--qm-on-accent)!important;box-shadow:none!important}',
-	'.qm-app .cbi-button-apply:hover,.qm-app .cbi-button-action:hover,.qm-app .mtconn-btn-primary:hover,.qm-app .mt-sys-btn-primary:hover{filter:brightness(1.07)}',
-	'.qm-app .cbi-button-negative,.qm-app .mtconn-btn-danger,.qm-app .mt-sys-btn-danger{background:var(--qm-danger-soft)!important;border-color:var(--qm-danger-border)!important;color:var(--qm-danger)!important;box-shadow:none!important}',
-	'.qm-app .cbi-button-negative:hover,.qm-app .mtconn-btn-danger:hover,.qm-app .mt-sys-btn-danger:hover{background:var(--qm-danger)!important;border-color:var(--qm-danger)!important;color:#fff!important}',
+	'.qm-app .qm-btn-primary,.qm-app .mt-sys-btn-primary,.qm-app .mtconn-btn-primary,.qm-app .mt-sms-btn-primary,' +
+	inScope('.cbi-button-apply,.cbi-button-action') + '{background:var(--qm-accent)!important;border-color:var(--qm-accent)!important;color:var(--qm-on-accent)!important;box-shadow:none!important}',
+	inScope('.cbi-button-apply:hover,.cbi-button-action:hover') + ',.qm-app .mtconn-btn-primary:hover,.qm-app .mt-sys-btn-primary:hover{filter:brightness(1.07)}',
+	inScope('.cbi-button-negative') + ',.qm-app .mtconn-btn-danger,.qm-app .mt-sys-btn-danger{background:var(--qm-danger-soft)!important;border-color:var(--qm-danger-border)!important;color:var(--qm-danger)!important;box-shadow:none!important}',
+	inScope('.cbi-button-negative:hover') + ',.qm-app .mtconn-btn-danger:hover,.qm-app .mt-sys-btn-danger:hover{background:var(--qm-danger)!important;border-color:var(--qm-danger)!important;color:#fff!important}',
 	'.qm-app .qm-appearance-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:10px;margin:14px 0}',
 	'.qm-app .qm-palette-option{display:flex;flex-direction:column;align-items:stretch;gap:5px;min-width:0;padding:10px 12px;',
 	'border:1px solid var(--qm-border);border-radius:var(--qm-radius-sm);background:var(--qm-surface);color:var(--qm-text);text-align:left;cursor:pointer;transition:border-color .15s ease,background-color .15s ease}',
@@ -420,12 +438,12 @@ var CSS_LEGACY = [
 	sel(KEY_CLASSES) + '{color:var(--qm-text-muted);font-size:12px;font-weight:500}',
 	sel(VAL_CLASSES) + '{font-weight:600;text-align:right;word-break:break-word;font-variant-numeric:tabular-nums;color:var(--qm-text)}',
 
-	/* 按钮统一 */
-	sel(BTN_CLASSES) + ',.qm-app .btn,.qm-app .cbi-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;',
+	/* 按钮统一（限定在 QModem 容器内，不影响宿主顶栏/侧边栏按钮） */
+	sel(BTN_CLASSES) + ',' + inScope('.btn,.cbi-button') + '{display:inline-flex;align-items:center;justify-content:center;gap:6px;',
 	'min-height:34px;padding:6px 14px;border:1px solid var(--qm-border);border-radius:var(--qm-radius-xs);',
 	'background:var(--qm-surface);color:var(--qm-text);font-size:12.5px;font-weight:600;white-space:nowrap;flex-shrink:0;cursor:pointer;',
 	'transition:background-color .14s ease,border-color .14s ease,color .14s ease;box-shadow:none}',
-	selDesc(BTN_CLASSES, ':hover') + ',.qm-app .btn:hover,.qm-app .cbi-button:hover{background:var(--qm-surface-2);border-color:var(--qm-border-strong);transform:none}',
+	selDesc(BTN_CLASSES, ':hover') + ',' + inScope('.btn:hover,.cbi-button:hover') + '{background:var(--qm-surface-2);border-color:var(--qm-border-strong);transform:none}',
 	sel(BTN_CLASSES.filter(function(c) { return /primary|save/.test(c); })) +
 		'{background:var(--qm-accent)!important;border-color:var(--qm-accent)!important;color:var(--qm-on-accent)!important}',
 
@@ -439,12 +457,11 @@ var CSS_LEGACY = [
 	'.qm-app .mt-sbar-fill{background:var(--qm-accent)}',
 	'.qm-app .qm-mini-item{display:flex;flex-direction:column;gap:4px}',
 
-	/* 表单控件：明暗主题清晰可读 */
-	'.qm-app .cbi-input-text,.qm-app .cbi-input-select,.qm-app .cbi-input-textarea,',
-	'.qm-app input[type="text"],.qm-app input[type="password"],.qm-app input[type="number"],.qm-app select,.qm-app textarea',
+	/* 表单控件：严格限定在 QModem 容器内，不污染宿主顶栏搜索框 */
+	inScope('.cbi-input-text,.cbi-input-select,.cbi-input-textarea,input[type="text"],input[type="password"],input[type="number"],select,textarea') +
 	'{background:var(--qm-surface)!important;color:var(--qm-text)!important;border:1px solid var(--qm-border)!important;',
 	'border-radius:var(--qm-radius-xs)!important;padding:7px 10px!important;font-size:13px;max-width:100%;min-width:0;box-sizing:border-box;backdrop-filter:none!important}',
-	'.qm-app input:focus,.qm-app select:focus,.qm-app textarea:focus{border-color:var(--qm-accent)!important;box-shadow:0 0 0 3px var(--qm-accent-soft)!important;outline:none!important;background:var(--qm-surface)!important}',
+	inScope('input:focus,select:focus,textarea:focus') + '{border-color:var(--qm-accent)!important;box-shadow:0 0 0 3px var(--qm-accent-soft)!important;outline:none!important;background:var(--qm-surface)!important}',
 	'.qm-app .mt-control-row{grid-template-columns:minmax(0,140px) minmax(0,1fr)}',
 	'.qm-app .mt-control-row>*,.qm-app .cbi-value>*,.qm-app .cbi-value-field>*,.qm-app .mt-sms-compose-row>*{min-width:0;max-width:100%}',
 	'.qm-app .mtconn-config-card .cbi-value,.qm-app .mt-diag-card .cbi-value{display:grid;grid-template-columns:minmax(0,160px) minmax(0,1fr);gap:12px;align-items:center}',
@@ -466,29 +483,29 @@ var CSS_LEGACY = [
 	'.qm-app .mt-quick-pill{background:var(--qm-surface-2)!important;border:1px solid var(--qm-border)!important;color:var(--qm-text-soft)!important;border-radius:8px!important;font-weight:500!important;box-shadow:none!important}',
 	'.qm-app .mt-quick-pill:hover{background:var(--qm-accent-soft)!important;border-color:var(--qm-accent-border)!important;color:var(--qm-accent)!important;transform:none!important;box-shadow:none!important}',
 
-	/* SVG 图标内联颜色自动跟随令牌 */
-	'.qm-app [stroke="#0072f5"],.qm-app [stroke="#2563eb"],.qm-app [stroke="#1264d8"],.qm-app [stroke="#176bc1"],.qm-app [stroke="#1a85ff"],.qm-app [stroke="#1d4ed8"],.qm-app [stroke="#087eae"],.qm-app [stroke="#07988e"]{stroke:var(--qm-accent)}',
-	'.qm-app [fill="#0072f5"],.qm-app [fill="#2563eb"],.qm-app [fill="#1264d8"],.qm-app [fill="#1d4ed8"],.qm-app [fill="#07988e"]{fill:var(--qm-accent)}',
-	'.qm-app [stop-color="#0072f5"],.qm-app [stop-color="#2563eb"]{stop-color:var(--qm-accent)}',
-	'.qm-app [stroke="#60a5fa"],.qm-app [stroke="#38bdf8"],.qm-app [stroke="#bfdbfe"]{stroke:var(--qm-accent-2)}',
-	'.qm-app [fill="#60a5fa"],.qm-app [fill="#38bdf8"]{fill:var(--qm-accent-2)}',
-	'.qm-app [stroke="#10b981"],.qm-app [stroke="#059669"]{stroke:var(--qm-ok)}',
-	'.qm-app [fill="#10b981"],.qm-app [fill="#059669"]{fill:var(--qm-ok)}',
-	'.qm-app [stop-color="#10b981"]{stop-color:var(--qm-ok)}',
-	'.qm-app [stop-color="#f59e0b"]{stop-color:var(--qm-warn)}',
-	'.qm-app [stop-color="#ef4444"]{stop-color:var(--qm-danger)}',
-	'.qm-app [stop-color="#94a3b8"],.qm-app [stop-color="#64748b"]{stop-color:var(--qm-text-muted)}',
-	'.qm-app [stop-color="#0ea5e9"]{stop-color:var(--qm-accent-2)}',
-	'.qm-app [stroke="#f59e0b"]{stroke:var(--qm-warn)}.qm-app [fill="#f59e0b"]{fill:var(--qm-warn)}',
-	'.qm-app [stroke="#ef4444"],.qm-app [stroke="#dc2626"],.qm-app [stroke="#b91c1c"]{stroke:var(--qm-danger)}',
-	'.qm-app [fill="#ef4444"],.qm-app [fill="#dc2626"],.qm-app [fill="#b91c1c"]{fill:var(--qm-danger)}',
-	'.qm-app [stroke="#0f172a"],.qm-app [stroke="#1e293b"],.qm-app [stroke="#334155"]{stroke:var(--qm-text)}',
-	'.qm-app [fill="#0f172a"],.qm-app [fill="#1e293b"],.qm-app [fill="#334155"],.qm-app [fill="#475569"]{fill:var(--qm-text)}',
-	'.qm-app [stroke="#64748b"],.qm-app [stroke="#94a3b8"],.qm-app [stroke="#cbd5e1"]{stroke:var(--qm-text-muted)}',
-	'.qm-app [fill="#64748b"],.qm-app [fill="#94a3b8"]{fill:var(--qm-text-muted)}',
-	'.qm-app [stroke="#e2e8f0"],.qm-app [stroke="rgba(226,232,240,0.8)"]{stroke:var(--qm-border)}',
-	'.qm-app [fill="#f1f5f9"],.qm-app [fill="#f8fafc"],.qm-app [fill="#e2e8f0"]{fill:var(--qm-surface-2)}',
-	'.qm-app [fill="#fff"],.qm-app [fill="#ffffff"]{fill:var(--qm-surface)}'
+	/* SVG 图标内联颜色自动跟随令牌（严格限定在 QModem 容器内，不影响宿主侧边栏/顶栏图标） */
+	inScope('[stroke="#0072f5"],[stroke="#2563eb"],[stroke="#1264d8"],[stroke="#176bc1"],[stroke="#1a85ff"],[stroke="#1d4ed8"],[stroke="#087eae"],[stroke="#07988e"]') + '{stroke:var(--qm-accent)}',
+	inScope('[fill="#0072f5"],[fill="#2563eb"],[fill="#1264d8"],[fill="#1d4ed8"],[fill="#07988e"]') + '{fill:var(--qm-accent)}',
+	inScope('[stop-color="#0072f5"],[stop-color="#2563eb"]') + '{stop-color:var(--qm-accent)}',
+	inScope('[stroke="#60a5fa"],[stroke="#38bdf8"],[stroke="#bfdbfe"]') + '{stroke:var(--qm-accent-2)}',
+	inScope('[fill="#60a5fa"],[fill="#38bdf8"]') + '{fill:var(--qm-accent-2)}',
+	inScope('[stroke="#10b981"],[stroke="#059669"]') + '{stroke:var(--qm-ok)}',
+	inScope('[fill="#10b981"],[fill="#059669"]') + '{fill:var(--qm-ok)}',
+	inScope('[stop-color="#10b981"]') + '{stop-color:var(--qm-ok)}',
+	inScope('[stop-color="#f59e0b"]') + '{stop-color:var(--qm-warn)}',
+	inScope('[stop-color="#ef4444"]') + '{stop-color:var(--qm-danger)}',
+	inScope('[stop-color="#94a3b8"],[stop-color="#64748b"]') + '{stop-color:var(--qm-text-muted)}',
+	inScope('[stop-color="#0ea5e9"]') + '{stop-color:var(--qm-accent-2)}',
+	inScope('[stroke="#f59e0b"]') + '{stroke:var(--qm-warn)}' + inScope('[fill="#f59e0b"]') + '{fill:var(--qm-warn)}',
+	inScope('[stroke="#ef4444"],[stroke="#dc2626"],[stroke="#b91c1c"]') + '{stroke:var(--qm-danger)}',
+	inScope('[fill="#ef4444"],[fill="#dc2626"],[fill="#b91c1c"]') + '{fill:var(--qm-danger)}',
+	inScope('[stroke="#0f172a"],[stroke="#1e293b"],[stroke="#334155"]') + '{stroke:var(--qm-text)}',
+	inScope('[fill="#0f172a"],[fill="#1e293b"],[fill="#334155"],[fill="#475569"]') + '{fill:var(--qm-text)}',
+	inScope('[stroke="#64748b"],[stroke="#94a3b8"],[stroke="#cbd5e1"]') + '{stroke:var(--qm-text-muted)}',
+	inScope('[fill="#64748b"],[fill="#94a3b8"]') + '{fill:var(--qm-text-muted)}',
+	inScope('[stroke="#e2e8f0"],[stroke="rgba(226,232,240,0.8)"]') + '{stroke:var(--qm-border)}',
+	inScope('[fill="#f1f5f9"],[fill="#f8fafc"],[fill="#e2e8f0"]') + '{fill:var(--qm-surface-2)}',
+	inScope('[fill="#fff"],[fill="#ffffff"]') + '{fill:var(--qm-surface)}'
 ].join('');
 
 /* ------------------------------------------------------------------ */
@@ -520,11 +537,11 @@ var CSS_RESPONSIVE = [
 	'.qm-app .mt-control-grid,.qm-app .mt-system-grid,.qm-app .mt-net-grid,.qm-app .mt-hardware-bands,.qm-app .mt-system-thermal-form{grid-template-columns:1fr}',
 	'.qm-app .mt-net-metrics,.qm-app .mtconn-facts{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}',
 	'.qm-app .mt-control-row,.qm-app .mt-sms-settings-row,.qm-app .mtconn-config-card .cbi-value,.qm-app .mt-diag-card .cbi-value{grid-template-columns:1fr;gap:6px}',
-	'.qm-app .cbi-value{display:block;width:100%}',
-	'.qm-app .cbi-value-title,.qm-app .cbi-value-field{display:block;width:100%;float:none;padding:0 0 6px}',
-	'.qm-app .cbi-input-text,.qm-app .cbi-input-select,.qm-app select,.qm-app textarea,.qm-app input[type="text"],.qm-app input[type="password"]{width:100%;min-height:38px}',
-	'.qm-app .btn,.qm-app .cbi-button{min-height:38px}',
-	'.qm-app table{display:block;width:100%;overflow-x:auto}',
+	inScope('.cbi-value') + '{display:block;width:100%}',
+	inScope('.cbi-value-title,.cbi-value-field') + '{display:block;width:100%;float:none;padding:0 0 6px}',
+	inScope('.cbi-input-text,.cbi-input-select,select,textarea,input[type="text"],input[type="password"]') + '{width:100%;min-height:38px}',
+	inScope('.btn,.cbi-button') + '{min-height:38px}',
+	inScope('table') + '{display:block;width:100%;overflow-x:auto}',
 	'.qm-hide-sm{display:none}.qm-only-sm{display:initial}',
 	'}',
 	'@media (max-width:560px){',
