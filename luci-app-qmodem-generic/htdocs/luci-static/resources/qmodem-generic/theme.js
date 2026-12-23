@@ -558,10 +558,10 @@ var CSS_RESPONSIVE = [
 ].join('');
 
 var CSS_NAV_TABS = [
-	'.qm-app #tabmenu a.qm-tab-link{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;text-decoration:none;transition:color .14s ease,background-color .14s ease}',
+	'.qm-app #tabmenu a.qm-tab-link{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;text-decoration:none}',
 	'.qm-app #tabmenu a.qm-tab-link .qm-tab-icon{display:block;width:15px;height:15px;flex:none;opacity:.82;pointer-events:none}',
 	'.qm-app #tabmenu a.qm-tab-link:hover .qm-tab-icon,.qm-app #tabmenu li.active a.qm-tab-link .qm-tab-icon{opacity:1}',
-	'.qm-app #tabmenu a.qm-tab-link:hover{background:var(--qm-accent-soft);border-radius:6px;text-decoration:none}',
+	'.qm-app #tabmenu a.qm-tab-link:hover{text-decoration:none}',
 	'@media(max-width:680px){.qm-app #tabmenu{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}.qm-app #tabmenu ul.tabs{display:flex;flex-wrap:nowrap;min-width:max-content}.qm-app #tabmenu a.qm-tab-link{gap:5px;min-height:38px}}'
 ].join('');
 

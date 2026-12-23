@@ -197,9 +197,13 @@ return view.extend({
 			find(sim, 'MSISDN') || find(sim, 'msisdn') ||
 			find(net, 'SIM Number') || find(net, 'MSISDN') || '');
 
-		data.operator_name = this.cleanText(
+		var rawOperator = this.cleanText(
 			find(sim, 'ISP') || find(sim, 'operator') || find(sim, 'Operator') ||
-			find(net, 'ISP') || find(net, 'operator') || find(cell, 'ISP') || '');
+			find(base, 'ISP') || find(net, 'ISP') || find(net, 'operator') || find(cell, 'ISP') || '');
+		var opInfo = controls.operatorInfo ? controls.operatorInfo(rawOperator, data.mcc, data.mnc) : null;
+		data.operator_name = ((data.mcc && data.mnc) || rawOperator)
+			? ((opInfo && opInfo.name) || rawOperator)
+			: '';
 
 		data.active_apn = this.cleanText(res.apn || qosInfo.apn || find(net, 'APN') || find(sim, 'APN') || '');
 		data.network_interface = res.ifname || '';

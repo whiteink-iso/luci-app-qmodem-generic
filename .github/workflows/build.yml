@@ -137,7 +137,7 @@ jobs:
       - name: Download & Verify SDK
         if: steps.cache-sdk.outputs.cache-hit != 'true'
         run: |
-          curl -fSL --retry 3 "$SDK_DIR/${{ steps.sdk-info.outputs.file }}" -o "${{ steps.sdk-info.outputs.file }}"
+          curl -fSL --connect-timeout 30 --speed-time 30 --speed-limit 10240 --retry 5 --retry-all-errors "$SDK_DIR/${{ steps.sdk-info.outputs.file }}" -o "${{ steps.sdk-info.outputs.file }}"
           grep " \*\?${{ steps.sdk-info.outputs.file }}\$" sha256sums | sha256sum -c -
 
       - name: Extract SDK
