@@ -37,7 +37,7 @@ var CSS_TOKENS = [
 	'--qm-text:var(--text-color-high,#0f172a);',
 	'--qm-text-soft:var(--text-color-medium,#334155);',
 	'--qm-text-muted:var(--text-color-low,#64748b);',
-	'--qm-accent:var(--primary-color,var(--link-color,#2563eb));',
+	'--qm-accent:var(--primary-color,var(--primary,var(--link-color,#2563eb)));',
 	'--qm-accent-2:#0284c7;',
 	'--qm-accent-3:#0d9488;',
 	'--qm-ok:var(--success-color,#10b981);',
@@ -75,18 +75,18 @@ var CSS_TOKENS = [
 	'font-family:var(--qm-font-sans);color:var(--qm-text);-webkit-font-smoothing:antialiased;',
 	'}',
 
-	/* 深色模式：深石板石墨灰，高对比度 + 1px 微亮边 */
+	/* 深色模式：中性石墨深灰（适配 Argon #1e1e1e 与 Aurora/Material 深底），不依赖宿主可能残留的浅色 --background-color-* */
 	'.qm-app.qm-dark,.qm-app.qm-dark .qm-app{',
-	'--qm-surface:var(--background-color-high,#111827);',
-	'--qm-surface-2:var(--background-color-low,#182132);',
-	'--qm-surface-3:var(--background-color-normal,#0b0f17);',
-	'--qm-border:var(--border-color-medium,#263244);',
-	'--qm-border-soft:var(--border-color-low,#1d2738);',
-	'--qm-border-strong:var(--border-color-high,#384860);',
-	'--qm-text:var(--text-color-high,#f1f5f9);',
-	'--qm-text-soft:var(--text-color-medium,#cbd5e1);',
-	'--qm-text-muted:var(--text-color-low,#94a3b8);',
-	'--qm-accent:var(--primary-color,#3b82f6);',
+	'--qm-surface:#22252b;',
+	'--qm-surface-2:#1a1d23;',
+	'--qm-surface-3:#14171c;',
+	'--qm-border:rgba(255,255,255,0.10);',
+	'--qm-border-soft:rgba(255,255,255,0.06);',
+	'--qm-border-strong:rgba(255,255,255,0.18);',
+	'--qm-text:#f1f5f9;',
+	'--qm-text-soft:#cbd5e1;',
+	'--qm-text-muted:#94a3b8;',
+	'--qm-accent:var(--primary-color,var(--primary,#3b82f6));',
 	'--qm-accent-2:#38bdf8;',
 	'--qm-accent-3:#2dd4bf;',
 	'--qm-ok:var(--success-color,#34d399);',
@@ -97,11 +97,11 @@ var CSS_TOKENS = [
 	'--qm-shadow:0 1px 2px rgba(0,0,0,0.32),inset 0 1px 0 rgba(255,255,255,0.04);',
 	'--qm-shadow-md:0 6px 20px -4px rgba(0,0,0,0.45),inset 0 1px 0 rgba(255,255,255,0.06);',
 	'--qm-shadow-lg:0 16px 36px -6px rgba(0,0,0,0.58),inset 0 1px 0 rgba(255,255,255,0.07);',
-	'--qm-accent-soft:rgba(59,130,246,.15);--qm-accent-border:rgba(59,130,246,.36);',
+	'--qm-accent-soft:rgba(59,130,246,.16);--qm-accent-border:rgba(59,130,246,.38);',
 	'--qm-ok-soft:rgba(52,211,153,.14);--qm-ok-border:rgba(52,211,153,.34);',
 	'--qm-warn-soft:rgba(251,191,36,.14);--qm-warn-border:rgba(251,191,36,.34);',
 	'--qm-danger-soft:rgba(248,113,113,.14);--qm-danger-border:rgba(248,113,113,.34);',
-	'--qm-terminal-bg:#090d16;--qm-terminal-head:#111827;--qm-terminal-border:#263244;',
+	'--qm-terminal-bg:#090d16;--qm-terminal-head:#111827;--qm-terminal-border:rgba(255,255,255,0.10);',
 	'}',
 
 	'@supports (background:color-mix(in srgb,red 50%,blue)){',
@@ -127,6 +127,7 @@ var CSS_BASE = [
 	'.qm-app .mt-hardware,.qm-app .mt-terminal,.qm-app .mt-ui-page,.qm-app .mt-anime-container,',
 	'.qm-app .mt5700-page,.qm-app .mtconn-page,.qm-app .mt-diag-page{width:100%;max-width:var(--qm-maxw);margin:0 auto}',
 	'.qm-app h1,.qm-app h2,.qm-app h3,.qm-app h4{margin:0;color:var(--qm-text);line-height:1.3;letter-spacing:-0.015em}',
+	'.qm-app .mt5700-page h1,.qm-app .mt5700-page h2,.qm-app .mt5700-page h3,.qm-app .mt5700-page h4,.qm-app .mt-ui-page h1,.qm-app .mt-ui-page h2,.qm-app .mt-ui-page h3,.qm-app .mt-ui-page h4,.qm-app .qm-shell h1,.qm-app .qm-shell h2,.qm-app .qm-shell h3,.qm-app .qm-shell h4,.qm-app .qm-card h1,.qm-app .qm-card h2,.qm-app .qm-card h3,.qm-app .qm-card h4,.qm-app .mt-net h1,.qm-app .mt-net h2,.qm-app .mt-net h3,.qm-app .mt-system h1,.qm-app .mt-system h2,.qm-app .mt-system h3,.qm-app .mt-terminal h1,.qm-app .mt-terminal h2,.qm-app .mt-terminal h3,.qm-app .mtconn-page h1,.qm-app .mtconn-page h2,.qm-app .mtconn-page h3,.qm-app .mt-diag-page h1,.qm-app .mt-diag-page h2,.qm-app .mt-diag-page h3{background:transparent!important;padding:0;border:0;box-shadow:none!important}',
 	'.qm-app p{margin:0}',
 	'.qm-app a{color:var(--qm-accent);text-decoration:none}',
 	'.qm-app a:hover{text-decoration:underline}',
@@ -618,9 +619,17 @@ function luminance(value) {
 	if (!value)
 		return null;
 	var str = String(value).trim();
-	var m = str.match(/rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/i);
-	if (m)
-		return (0.299 * m[1] + 0.587 * m[2] + 0.114 * m[3]) / 255;
+	if (!str || str === 'transparent')
+		return null;
+	var m = str.match(/rgba?\(\s*(\d+(?:\.\d+)?)[,\s]+(\d+(?:\.\d+)?)[,\s]+(\d+(?:\.\d+)?)(?:\s*[,\/]\s*([0-9.]+%?))?/i);
+	if (m) {
+		if (m[4] !== undefined) {
+			var a = String(m[4]).indexOf('%') >= 0 ? parseFloat(m[4]) / 100 : parseFloat(m[4]);
+			if (!isNaN(a) && a < 0.1)
+				return null;
+		}
+		return (0.299 * parseFloat(m[1]) + 0.587 * parseFloat(m[2]) + 0.114 * parseFloat(m[3])) / 255;
+	}
 	m = str.match(/^#([0-9a-f]{3})$/i);
 	if (m) {
 		var h = m[1];
@@ -640,8 +649,8 @@ function detectTone() {
 	try {
 		var htmlEl = document.documentElement;
 		var bodyEl = document.body;
-		var darkAttr = (htmlEl && (htmlEl.getAttribute('data-darkmode') || htmlEl.getAttribute('data-theme') || htmlEl.getAttribute('data-bs-theme') || htmlEl.getAttribute('data-color-scheme'))) ||
-			(bodyEl && (bodyEl.getAttribute('data-darkmode') || bodyEl.getAttribute('data-theme') || bodyEl.getAttribute('data-bs-theme') || bodyEl.getAttribute('data-color-scheme'))) || '';
+		var darkAttr = (htmlEl && (htmlEl.getAttribute('data-argon-mode') || htmlEl.getAttribute('data-darkmode') || htmlEl.getAttribute('data-theme') || htmlEl.getAttribute('data-bs-theme') || htmlEl.getAttribute('data-color-scheme'))) ||
+			(bodyEl && (bodyEl.getAttribute('data-argon-mode') || bodyEl.getAttribute('data-darkmode') || bodyEl.getAttribute('data-theme') || bodyEl.getAttribute('data-bs-theme') || bodyEl.getAttribute('data-color-scheme'))) || '';
 		var attrLower = String(darkAttr).toLowerCase();
 		if (attrLower === 'true' || attrLower === 'dark') {
 			dark = true;
@@ -654,20 +663,35 @@ function detectTone() {
 			dark = true;
 			decided = true;
 		}
-		if (!decided) {
-			var bodyStyle = bodyEl ? window.getComputedStyle(bodyEl) : null;
-			var root = htmlEl ? window.getComputedStyle(htmlEl) : null;
-			var themeVar = (bodyStyle && (bodyStyle.getPropertyValue('--background-color-normal') || '').trim()) ||
-				(root && (root.getPropertyValue('--background-color-normal') || '').trim()) ||
-				(bodyStyle && (bodyStyle.getPropertyValue('--background-color-high') || '').trim()) ||
-				(root && (root.getPropertyValue('--background-color-high') || '').trim()) ||
-				(root && (root.getPropertyValue('--background-color') || '').trim()) || '';
-			var lum = luminance(themeVar);
-			if (lum === null && bodyStyle) {
-				lum = luminance(bodyStyle.backgroundColor || '');
+		if (!decided && bodyEl && bodyEl.classList && (bodyEl.classList.contains('dark') || bodyEl.classList.contains('dark-mode') || bodyEl.classList.contains('theme-dark'))) {
+			dark = true;
+			decided = true;
+		}
+		if (!decided && typeof window.getComputedStyle === 'function') {
+			/* 优先检测实际渲染出来的容器背景色（避免 Argon v2.3 等主题在深色模式下 :root 仍残留浅色 --background-color） */
+			var probes = [];
+			if (typeof document.querySelector === 'function') {
+				var mainRight = document.querySelector('.main-right');
+				if (mainRight) probes.push(mainRight);
+				var mainContent = document.querySelector('#maincontent');
+				if (mainContent) probes.push(mainContent);
 			}
-			if (lum === null && root) {
-				lum = luminance(root.backgroundColor || '');
+			if (bodyEl) probes.push(bodyEl);
+			if (htmlEl) probes.push(htmlEl);
+			var lum = null;
+			for (var i = 0; i < probes.length && lum === null; i++) {
+				var cs = window.getComputedStyle(probes[i]);
+				if (cs) lum = luminance(cs.backgroundColor || '');
+			}
+			if (lum === null) {
+				var bodyStyle = bodyEl ? window.getComputedStyle(bodyEl) : null;
+				var root = htmlEl ? window.getComputedStyle(htmlEl) : null;
+				var themeVar = (bodyStyle && (bodyStyle.getPropertyValue('--background-color-normal') || '').trim()) ||
+					(root && (root.getPropertyValue('--background-color-normal') || '').trim()) ||
+					(bodyStyle && (bodyStyle.getPropertyValue('--background-color-high') || '').trim()) ||
+					(root && (root.getPropertyValue('--background-color-high') || '').trim()) ||
+					(root && (root.getPropertyValue('--background-color') || '').trim()) || '';
+				lum = luminance(themeVar);
 			}
 			if (lum !== null) {
 				dark = lum < 0.5;
@@ -692,7 +716,7 @@ var ICON_PATHS = {
 	settings: 'M4 5h16v14H4zM8 9h8M8 15h8M10 7v4M14 13v4',
 	terminal: 'M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM7 8l4 4-4 4M13 16h4'
 };
-var tabIconObserver = null, tabIconReadyListener = false, hostToneObserver = null;
+var tabIconObserver = null, tabIconReadyListener = false, hostToneObserver = null, toneListenersBound = false;
 
 function icon(kind, className) {
 	var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -750,7 +774,7 @@ function apply() {
 			window._qmodem_css_injected = true;
 			var link = document.createElement('link');
 			link.rel = 'stylesheet';
-			link.href = '/luci-static/resources/qmodem-generic/qmodem.css?v=3.1.0';
+			link.href = '/luci-static/resources/qmodem-generic/qmodem.css?v=3.1.2';
 			document.head.appendChild(link);
 		}
 		if (typeof document === 'undefined' || !document.createElement)
@@ -779,8 +803,20 @@ function apply() {
 			hostToneObserver = new MutationObserver(function() { apply(); });
 			hostToneObserver.observe(document.documentElement, {
 				attributes: true,
-				attributeFilter: [ 'class', 'data-theme', 'data-darkmode', 'data-bs-theme', 'data-color-scheme', 'style' ]
+				attributeFilter: [ 'class', 'data-argon-mode', 'data-theme', 'data-darkmode', 'data-bs-theme', 'data-color-scheme', 'style' ]
 			});
+		}
+		if (!toneListenersBound && typeof window !== 'undefined') {
+			toneListenersBound = true;
+			if (window.addEventListener)
+				window.addEventListener('load', function() { apply(); });
+			if (window.matchMedia) {
+				var mq = window.matchMedia('(prefers-color-scheme: dark)');
+				if (mq && mq.addEventListener)
+					mq.addEventListener('change', function() { apply(); });
+				else if (mq && mq.addListener)
+					mq.addListener(function() { apply(); });
+			}
 		}
 	} catch (e) {}
 	return null;
